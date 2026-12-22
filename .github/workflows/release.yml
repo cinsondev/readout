@@ -95,6 +95,14 @@ jobs:
             > The builds are not signed with a developer certificate yet. On macOS, open the app once, then go to
             > **System Settings → Privacy & Security** and choose **Open Anyway**,
             > or run `xattr -dr com.apple.quarantine /Applications/Readout.app`.
+            > On Windows, if SmartScreen appears, choose **More info → Run anyway**.
+
+            | Platform | File |
+            | --- | --- |
+            | macOS, Apple silicon | `aarch64.dmg` |
+            | macOS, Intel | `x64.dmg` |
+            | Windows | `x64-setup.exe` or `x64_en-US.msi` |
+            | Linux | `.AppImage`, `.deb` or `.rpm` |
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
