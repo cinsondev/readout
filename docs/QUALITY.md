@@ -52,7 +52,7 @@ A useful case is an input that really happens or a bug that really happened. Tes
 | File | What must agree |
 | --- | --- |
 | `ipc.test.ts` | Commands, their arguments and their registration; model fields in Rust and TypeScript; which commands may run on the main thread; which may take a path |
-| `constants.test.ts` | Default excluded folders, highlight colors, text sizes, languages, events, the image protocol, version numbers |
+| `constants.test.ts` | Default excluded folders, highlight colors, text sizes, languages, events, the image protocol, version numbers, Tauri crates and their npm packages |
 | `security.test.ts` | The CSP, webview permissions, Tauri plugins, file types that open directly |
 | `theme.test.ts` | Light and dark tokens, colors outside `tokens.css`, undefined variables, text contrast |
 | `docs.test.ts` | Links, file paths and scripts named in the docs; sections of translated documents |

@@ -4,14 +4,24 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Tauri 的 npm 包与 Rust 包主、次版本必须一致，否则打不了包；Dependabot 不能跨生态一起升。
+    # 单独成组，免得拖住其余依赖：两边的 PR 要合成一个再合并（tests/contracts/constants.test.ts 会拦）
     groups:
+      tauri:
+        patterns: ['@tauri-apps/*']
       npm-minor:
         update-types: [minor, patch]
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
       interval: weekly
+    # 这两个必须与 Tauri 用的版本相同，单独升在 Windows 上编译不过；升 Tauri 时一起改
+    ignore:
+      - dependency-name: windows
+      - dependency-name: webview2-com
     groups:
+      tauri:
+        patterns: ['tauri', 'tauri-*']
       cargo-minor:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
