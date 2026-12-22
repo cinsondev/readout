@@ -10,6 +10,7 @@ updates:
       tauri:
         patterns: ['@tauri-apps/*']
       npm-minor:
+        exclude-patterns: ['@tauri-apps/*']
         update-types: [minor, patch]
   - package-ecosystem: cargo
     directory: /src-tauri
@@ -21,8 +22,10 @@ updates:
       - dependency-name: webview2-com
     groups:
       tauri:
-        patterns: ['tauri', 'tauri-*']
+        patterns: ['tauri*']
+      # 不写 exclude 的话 tauri-plugin-* 仍会被分到这一组
       cargo-minor:
+        exclude-patterns: ['tauri*']
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
