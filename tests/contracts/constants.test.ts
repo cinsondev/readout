@@ -70,4 +70,22 @@ describe("version", () => {
     expect(section(read("src-tauri/Cargo.toml"))).toBe(expected);
     expect(one(read("src-tauri/Cargo.lock"), /name = "readout"\nversion = "([^"]+)"/, "readout in Cargo.lock")).toBe(expected);
   });
+
+  // 主、次版本不同时 `tauri build` 直接拒绝打包，而 CI 不打包，要到发版那一刻才知道
+  it.each([
+    ["tauri", "api"],
+    ["tauri-plugin-dialog", "plugin-dialog"],
+    ["tauri-plugin-opener", "plugin-opener"],
+  ])("%s and @tauri-apps/%s are on the same minor version", (crate, pkg) => {
+    const minor = (v: string) => v.split(".").slice(0, 2).join(".");
+    const back = one(read("src-tauri/Cargo.lock"), new RegExp(`name = "${crate}"\\nversion = "([^"]+)"`), `${crate} in Cargo.lock`);
+    const front = one(read("pnpm-lock.yaml"), new RegExp(`'@tauri-apps/${pkg}':\\n\\s+specifier: .*\\n\\s+version: ([\\d.]+)`), `${pkg} in pnpm-lock.yaml`);
+    expect(minor(front), `Upgrade @tauri-apps/${pkg} and the ${crate} crate together, or the release build stops`).toBe(minor(back));
+  });
+
+  // PDF 导出把 Tauri 给的 WebView2 对象交给这两个库。出现第二个版本就是两套互不相认的类型，只在 Windows 上编译失败
+  it.each(["windows", "webview2-com"])("there is one version of %s, the one Tauri uses", (crate) => {
+    const found = many(read("src-tauri/Cargo.lock"), new RegExp(`name = "${crate}"\\nversion = "([^"]+)"`, "g"), `${crate} in Cargo.lock`);
+    expect(found, `Set ${crate} in Cargo.toml to the version Tauri depends on`).toHaveLength(1);
+  });
 });
