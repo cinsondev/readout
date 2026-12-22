@@ -4,6 +4,8 @@ Notable changes to Readout. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
 First public version.
 
 ### Added
@@ -15,3 +17,6 @@ First public version.
 ### Security
 
 - Links to scripts, programs and other files that could run code are shown in the file manager instead of being opened.
+
+[Unreleased]: https://github.com/cinsondev/readout/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/cinsondev/readout/releases/tag/v1.0.0

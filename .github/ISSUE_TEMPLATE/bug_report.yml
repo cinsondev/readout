@@ -45,7 +45,7 @@ body:
     id: version
     attributes:
       label: Readout version / 版本
-      placeholder: 0.1.0, or the commit if built from source
+      placeholder: 1.0.0, or the commit if built from source
     validations:
       required: true
 

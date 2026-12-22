@@ -1,6 +1,11 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "./test";
 
 const body = ".markdown-body";
+
+/** 图是异步画出来的，画完会把下面的内容往下推。点它下面的东西之前先等它，否则按下和松开之间目标可能已经挪走。 */
+const diagramDrawn = (page: Page) => expect(page.locator(body).locator("svg").getByText("Gateway")).toBeVisible();
 
 test("renders a document with a table, highlighted code and a diagram", async ({ app }) => {
   await app.open();
@@ -35,6 +40,7 @@ test("does not run anything a document contains", async ({ app }) => {
 test("opens links in the right place", async ({ app }) => {
   await app.open();
   const doc = app.page.locator(body);
+  await diagramDrawn(app.page);
 
   await doc.getByRole("link", { name: "our site" }).click();
   await expect.poll(async () => (await app.calls("plugin:opener|open_url")).map((c) => c.args.url)).toEqual(["https://example.com/atlas"]);
@@ -58,6 +64,7 @@ test("finds text in the page", async ({ app }) => {
 
 test("saves a highlight", async ({ app }) => {
   await app.open();
+  await diagramDrawn(app.page);
   await app.page.locator(body).getByText("PostgreSQL with daily backups.").dblclick({ position: { x: 20, y: 10 } });
   await app.page.getByRole("button", { name: "Highlight", exact: true }).click();
   await expect

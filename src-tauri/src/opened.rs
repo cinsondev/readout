@@ -156,7 +156,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("readout-opened-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
-        fs::canonicalize(d).unwrap()
+        dunce::canonicalize(d).unwrap()
     }
 
     #[test]

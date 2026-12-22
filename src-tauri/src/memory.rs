@@ -637,7 +637,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("readout-memory-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
-        fs::canonicalize(d).unwrap()
+        dunce::canonicalize(d).unwrap()
     }
 
     #[test]
@@ -845,7 +845,7 @@ mod real {
         let Some(root) = std::env::var_os("READOUT_MEMORY_ROOT") else {
             return;
         };
-        let root = std::fs::canonicalize(root).unwrap();
+        let root = dunce::canonicalize(root).unwrap();
         let st = MemorySettings::default();
         let pd = claude_projects_dir(None).unwrap();
         let t = std::time::Instant::now();
