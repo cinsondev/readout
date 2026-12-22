@@ -1,0 +1,142 @@
+/* 设计 token —— 明暗两套只在此处定义颜色，组件里一律用 var()。
+   暗色是默认审美基线（开发者工具的常态），亮色是等价的第二套，不是降级。 */
+
+:root {
+  /* 中性阶：从最深的画布到最亮的前景 */
+  --c-canvas: #fbfbfa;      /* 窗口底色 */
+  --c-panel: #ffffff;       /* 正文区 */
+  --c-rail: #f4f4f2;        /* 栏1 侧轨 */
+  --c-list: #f8f8f7;        /* 栏2 */
+  --c-line: #e4e3e0;        /* 分隔线 */
+  --c-line-soft: #eeedea;
+
+  --c-fg: #1a1a19;          /* 主文字 */
+  --c-fg-mid: #56554f;      /* 次级文字 */
+  /* 辅助 / 元信息。它大量落在 11–11.5px 的小字上（底栏、计数、时间），小字没有「大字号放宽到 3:1」的豁免，
+     所以按 WCAG AA 4.5:1 定：原来的 #8a887f 只有 3.23–3.55:1。只降明度、色相仍是暖灰；
+     对四种底色（canvas 4.93 / panel 5.11 / rail 4.64 / list 4.81），
+     --c-fg-mid 在同样底色上是 6.79–7.48，层级仍拉得开。 */
+  --c-fg-dim: #706e66;
+
+  --c-accent: #b8551f;      /* 强调：一个偏陶土的暖橙，不用 SaaS 蓝 */
+  --c-accent-soft: #f0e2d8;
+  --c-on-accent: #ffffff;   /* 压在强调色 / 危险色实底上的文字 */
+  --c-danger: #b8341f;
+  --c-ok: #3d7a4e;
+  /* 需要看见但不催人的信息（标签栏上「临时查看」的图标）：与强调色（本地要处理）区分开 */
+  --c-info: #2f6fb0;
+  /* agent 记忆：与文档的陶土橙分开，一眼看出「这是 agent 写的」 */
+  --c-mem: #4b55c4;
+  --c-mem-soft: #e9eafb;
+  /* 记忆类型：约定沿用强调色系，参考用青色；三者明度也不同，不只靠色相区分 */
+  --c-teal: #1f6f6a;
+  --c-teal-soft: #dff1ef;
+  /* 要留意但不是错误：「约定」类记忆的标签、栏 2 的标注数小点 */
+  --c-warn: #a4470f;
+  --c-warn-soft: #fbeadf;
+
+  --c-hover: rgba(0, 0, 0, 0.045);
+  --c-active: rgba(184, 85, 31, 0.1);
+  --c-shadow: rgba(0, 0, 0, 0.1);
+
+  /* 工程强调色，取自 macOS Finder 标签的 8 色。配置里只存色名，
+     色值在这里按主题给两套 —— 否则暗色下颜色会糊成一片。 */
+  --sc-red: #ff3b30;
+  --sc-orange: #ff9500;
+  --sc-yellow: #ffcc00;
+  --sc-green: #34c759;
+  --sc-blue: #007aff;
+  --sc-purple: #af52de;
+  --sc-pink: #ff2d55;
+  --sc-gray: #8e8e93;
+
+  /* 尺寸 */
+  --sysbar-h: 40px;         /* 顶部系统栏（横贯窗口，可拖动，右段是标签栏） */
+  --statusbar-h: 32px;      /* 正文栏底部的底栏 */
+  --toolbar-h: 34px;        /* 栏内工具条（栏 2 头部） */
+  /* 系统窗口按钮让位，平台相关的覆盖值见 TitleBar.css */
+  --sysbar-pad-left: 14px;
+  --sysbar-pad-right: 14px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* 图标按钮三档。之前各处顺手写，22×20 / 24×22 / 26×26 … 凑出八种，并排时高低不齐、图标忽大忽小。
+     按「这个按钮有多重要、旁边是什么」分档，而不是按所在的盒子剩多少地方；
+     图标尺寸与之配对，常量在 src/ui/iconSize.ts（ICON_LG / ICON_MD / ICON_SM），两边一起改。
+     - lg 28×26，图标 15：主操作 —— 正文悬浮工具栏、底栏、系统栏（含标签溢出、搜索入口）、
+       弹框关闭 / 返回、全屏查看器（图表 / 表格）的工具条。宽比高多 2px，横排一串时手感不挤
+     - md 24×24，图标 14：栏内工具 —— 栏 2 头部、栏 1 头部 / 底部、查找条、面板与切换框底栏
+     - sm 20×20，图标 12：压在内容上、悬停才出现的行内按钮 —— 代码块 / 表格 / mermaid 悬停按钮、
+       标签关闭、列表行内小按钮。小是为了不抢它所依附的那块内容 */
+  --hit-lg-w: 28px;
+  --hit-lg-h: 26px;
+  --hit-md-w: 24px;
+  --hit-md-h: 24px;
+  --hit-sm-w: 20px;
+  --hit-sm-h: 20px;
+
+  /* 主界面字号五档（弹框的 --modal-fs-* 在 Modal.css 里引用这几档）。
+     之前 8.5–24px 有十四种，11 / 11.5 / 12 / 12.5 交替出现，相邻两块差半个像素看着像没对齐。
+     取档按「角色」而不是按原来写的数就近取：同一种角色在任何地方都是同一档。
+     正文（markdown.css / 表格 / 代码块）跟着 --content-font 或 em 走，不在此列。 */
+  --fs-xs: 10.5px;          /* 徽标、kbd、计数、分组小标题 */
+  --fs-sm: 11.5px;          /* 元信息、底栏、时间、路径、说明、提示 */
+  --fs-md: 12.5px;          /* 列表条目、按钮、菜单、输入框 */
+  --fs-lg: 13px;            /* 列表主条目（文档标题、工程名、记忆标题）、栏内 / 面板标题、搜索结果标题 */
+  --fs-xl: 15px;            /* 大标题、⌘K 搜索框 */
+  /* 左两栏收起 / 展开（⌘B）。左段系统栏与下面的栏共用，两处同步走 */
+  --sidebar-dur: 0.22s;
+  --sidebar-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 字体 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  /* 只给品牌字标用。WKWebView 里 ui-serif 是 New York，其他平台退到 Georgia */
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Charter, Georgia, "Songti SC", serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --c-canvas: #0f100f;
+  --c-panel: #16171a;
+  --c-rail: #131417;
+  --c-list: #17181c;
+  --c-line: #2a2c31;
+  --c-line-soft: #212328;
+
+  --c-fg: #e8e7e3;
+  --c-fg-mid: #a5a49e;
+  /* 同亮色的理由：原来的 #6f6e69 只有 3.47–3.73:1。提亮后
+     canvas 4.96 / panel 4.66 / rail 4.79 / list 4.61，--c-fg-mid 是 7.10–7.63。 */
+  --c-fg-dim: #84827b;
+
+  --c-accent: #e0834a;
+  --c-accent-soft: #3a2418;
+  --c-on-accent: #ffffff;
+  --c-danger: #e06a52;
+  --c-ok: #6aab7c;
+  --c-info: #6ea3e0;
+  --c-mem: #9ba2f2;
+  --c-mem-soft: #262a4d;
+  --c-teal: #6fc9bf;
+  --c-teal-soft: #173431;
+  --c-warn: #eb9a64;
+  --c-warn-soft: #3a2418;
+
+  --c-hover: rgba(255, 255, 255, 0.05);
+  --c-active: rgba(224, 131, 74, 0.14);
+  --c-shadow: rgba(0, 0, 0, 0.4);
+
+  --sc-red: #ff453a;
+  --sc-orange: #ff9f0a;
+  --sc-yellow: #ffd60a;
+  --sc-green: #30d158;
+  --sc-blue: #0a84ff;
+  --sc-purple: #bf5af2;
+  --sc-pink: #ff375f;
+  --sc-gray: #8e8e93;
+
+  color-scheme: dark;
+}

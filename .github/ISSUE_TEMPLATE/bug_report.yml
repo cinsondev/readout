@@ -1,0 +1,57 @@
+name: Bug report / 问题反馈
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. English or Chinese is fine. 中英文都可以。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect? / 实际发生了什么，你期望发生什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Mount a folder that contains ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal Markdown sample / 最小 Markdown 片段
+      description: If the problem is about rendering, paste the smallest sample that shows it.
+      render: markdown
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system / 操作系统
+      placeholder: macOS 26.1 / Windows 11 25H2 / Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Readout version / 版本
+      placeholder: 0.1.0, or the commit if built from source
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / 日志
+      description: Error details copied from the app, or terminal output when running from source.
+      render: shell

@@ -1,0 +1,88 @@
+/* 浮在正文栏顶部居中：右上角是悬浮工具栏与查找条，底部是提示条与回到顶部，中间顶部是空的 */
+.font-hud {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  box-shadow: 0 8px 28px var(--c-shadow);
+  color: var(--c-fg-mid);
+  font-size: var(--fs-md);
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+}
+.font-hud.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 0.12s, transform 0.12s, visibility 0s;
+}
+
+.fh-btn,
+.fh-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--c-fg-mid);
+  cursor: pointer;
+}
+/* 小 A / 大 A 是阅读软件调字号的通用图形，不用加减号。
+   这两个字号是图形本身（一小一大才看得出是「调字号」），不是文字层级，不取 --fs-* 档位 */
+.fh-btn { width: 30px; font-weight: 600; line-height: 1; }
+.fh-small { font-size: 12px; }
+.fh-big { font-size: 18px; }
+.fh-reset { padding: 0 9px; font-size: var(--fs-md); }
+.fh-btn:hover:not(:disabled),
+.fh-reset:hover:not(:disabled) { background: var(--c-hover); color: var(--c-fg); }
+.fh-btn:disabled,
+.fh-reset:disabled { color: var(--c-fg-dim); opacity: 0.5; cursor: default; }
+
+/* 宽度固定：数字与「已是最大字号」来回换时，两边的按钮不跟着挪 */
+.fh-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 84px;
+}
+.fh-label {
+  color: var(--c-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fh-label.edge { color: var(--c-accent); }
+.fh-track {
+  position: relative;
+  width: 64px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.fh-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: var(--c-accent);
+  transition: width 0.12s;
+}
+
+.fh-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--c-line);
+}

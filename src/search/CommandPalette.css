@@ -1,0 +1,321 @@
+/* ⌘K 搜索浮层（CommandPalette.tsx）。不走 ui/Modal 的固定开本：贴上方，高度随结果伸缩（封顶 66vh）。 */
+.cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: color-mix(in srgb, var(--c-canvas) 55%, transparent);
+  backdrop-filter: blur(3px);
+  animation: cmdk-fade 0.12s ease-out;
+}
+@keyframes cmdk-fade { from { opacity: 0; } }
+
+.cmdk {
+  display: flex;
+  flex-direction: column;
+  width: min(660px, 88vw);
+  max-height: 66vh;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-panel);
+  box-shadow: 0 18px 60px var(--c-shadow);
+  overflow: hidden;
+  animation: cmdk-pop 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes cmdk-pop { from { transform: translateY(-8px) scale(0.98); opacity: 0; } }
+
+.cmdk-input {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--c-line-soft);
+  color: var(--c-fg-dim);
+}
+.cmdk-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-xl);
+  color: var(--c-fg);
+}
+.cmdk-input input::placeholder { color: var(--c-fg-dim); }
+
+.cmdk-busy {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--c-line);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  animation: cmdk-spin 0.7s linear infinite;
+}
+@keyframes cmdk-spin { to { transform: rotate(360deg); } }
+
+.cmdk-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.cmdk-empty {
+  padding: 34px 16px;
+  text-align: center;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-md);
+}
+
+.cmdk-hit {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+.cmdk-hit.active { background: var(--c-hover); }
+
+.cmdk-hit-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.cmdk-hit-title {
+  flex: 0 1 auto;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  color: var(--c-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-hit.active .cmdk-hit-title { color: var(--c-accent); }
+
+.cmdk-hit-loc {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;                /* 路径太长时保留尾部（文件名），截断前面 */
+  text-align: left;
+}
+.cmdk-sep { margin: 0 4px; opacity: 0.5; }
+.cmdk-line { color: var(--c-accent); opacity: 0.8; }
+
+.cmdk-hit-snip {
+  margin-top: 2px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--c-fg-mid);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-hit-snip mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  color: var(--c-fg);
+  font-weight: 500;
+}
+
+.cmdk-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--c-line-soft);
+  background: var(--c-list);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+.cmdk-foot kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  background: var(--c-panel);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+}
+.cmdk-foot span { margin-right: 8px; }
+.cmdk-count { margin-left: auto; margin-right: 0; font-variant-numeric: tabular-nums; }
+
+/* 搜索范围切换。放在输入框正下方而不是脚注里 ——
+   它会改变结果集，属于要先看见再输入的东西。
+   同一行右侧是匹配字段多选（标题/正文/文件名），只在搜文档时出现。 */
+.cmdk-scopes {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--c-line-soft);
+  background: var(--c-list);
+}
+.cmdk-scope-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.cmdk-scope {
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  transition: background 0.12s, color 0.12s;
+}
+.cmdk-scope:hover:not(:disabled) { background: var(--c-hover); color: var(--c-fg); }
+.cmdk-scope.active {
+  background: var(--c-active);
+  color: var(--c-accent);
+  font-weight: 500;
+}
+.cmdk-scope:disabled { opacity: 0.35; }
+
+/* 匹配字段多选。与范围切换同处一行但语义不同：范围是单选、字段是多选，
+   因此用更轻的样式（描边而非填充）区分，并加「字段」前缀避免误解。 */
+.cmdk-field-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.cmdk-field-label {
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  opacity: 0.7;
+}
+.cmdk-field {
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.cmdk-field:hover { background: var(--c-hover); color: var(--c-fg); }
+.cmdk-field.on {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  color: var(--c-accent);
+}
+
+/* 搜什么：文档 | 标注 | 记忆。分段切换，与范围（胶囊）和字段（描边）都区分开 */
+.cmdk-kind-group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--c-hover);
+}
+.cmdk-kind {
+  padding: 2px 10px;
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  transition: background 0.12s, color 0.12s;
+}
+.cmdk-kind.active {
+  background: var(--c-panel);
+  color: var(--c-fg);
+  font-weight: 500;
+  box-shadow: 0 1px 2px var(--c-shadow);
+}
+
+/* 标注结果：左侧一条高亮色的边，原文在上、批注在下 */
+.cmdk-mark {
+  border-left: 3px solid var(--sw);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.cmdk-mark-time {
+  flex: 0 0 auto;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+.cmdk-mark-text {
+  margin-top: 3px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--c-fg);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cmdk-mark-note {
+  margin-top: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--c-line);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--c-fg-mid);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cmdk-mark-text mark, .cmdk-mark-note mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  color: var(--c-fg);
+  font-weight: 500;
+}
+
+/* 记忆结果的类型标签（样式来自记忆区），与标题按中线对齐而不是基线 */
+.cmdk-hit-head .mc-kind { align-self: center; margin-right: -4px; }
+
+/* 文档搜索里的分组标题（工程 / 文档）。只在出现工程组时才有，平时结果列表照旧不分组 */
+.cmdk-group {
+  padding: 8px 10px 3px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--c-fg-dim);
+}
+.cmdk-group:first-child { padding-top: 2px; }
+
+/* 工程结果：一行，空间标识 + 工程名 + 所在空间。比文档结果矮，看得出是「去某处」而不是「打开某篇」 */
+.cmdk-proj {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+}
+.cmdk-hit-title mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-accent) 26%, transparent);
+  color: inherit;
+}
+.cmdk-proj-space {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 工程组下面「文档没搜到」只是一行补充说明，不必占大块留白 */
+.cmdk-empty-tail { padding: 10px 10px 12px; text-align: left; font-size: var(--fs-sm); }

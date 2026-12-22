@@ -1,0 +1,37 @@
+/* 选区工具条（HighlightBar.tsx）。fixed 定位，left / top 由组件按选区位置给。 */
+.hl-bar {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  /* left 给的是选区中点，自己往回挪半个宽度才是居中 */
+  transform: translateX(-50%);
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px var(--c-shadow);
+}
+.hl-bar-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--c-fg-mid);
+  font-size: var(--fs-md);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hl-bar-btn:hover {
+  background: var(--c-hover);
+  color: var(--c-fg);
+}
+.hl-bar-hint {
+  padding: 4px 8px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  white-space: nowrap;
+}

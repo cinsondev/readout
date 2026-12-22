@@ -1,0 +1,46 @@
+/* 正文里原生 HTML 标签的排版（rehype-raw 放进来、经 sanitize 白名单过滤后的那部分）。
+   README 里最常见的是居中的 logo / 徽章行与 <details> 折叠；align 属性浏览器原生认，这里只补间距与外观。 */
+
+.markdown-body details {
+  margin: 0 0 1.05em;
+  padding: 0 14px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+.markdown-body details > summary {
+  margin: 0 -14px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--c-fg);
+  user-select: none;
+}
+.markdown-body details > summary:hover { background: var(--c-hover); }
+.markdown-body details[open] > summary {
+  margin-bottom: 0.7em;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.markdown-body details > :last-child:not(summary) { margin-bottom: 0.9em; }
+
+/* 居中段落里的徽章、logo：一行多张时留点缝，不挤成一串；包着图片的链接不画下划线 */
+.markdown-body a:has(> img:only-child) { border-bottom: none; }
+.markdown-body [align="center"] img { vertical-align: middle; }
+.markdown-body p > a + a > img,
+.markdown-body p > img + img { margin-left: 4px; }
+.markdown-body img[align="right"] { margin: 0 0 8px 16px; }
+.markdown-body img[align="left"] { margin: 0 16px 8px 0; }
+
+.markdown-body mark {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: var(--c-accent-soft);
+  color: inherit;
+}
+.markdown-body sub,
+.markdown-body sup { line-height: 0; }
+.markdown-body abbr[title] { text-decoration: underline dotted; cursor: help; }
+.markdown-body figure { margin: 0 0 1.05em; }
+.markdown-body figcaption { margin-top: 0.4em; font-size: 0.88em; color: var(--c-fg-dim); text-align: center; }
+
+/* 没有 href 的 <a name> / <a id> 只是锚点目标，不该长得像链接 */
+.markdown-body a:not([href]) { color: inherit; border-bottom: none; }

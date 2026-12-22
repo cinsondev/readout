@@ -1,0 +1,251 @@
+/* 工程切换器：栏 2 顶部的面包屑 + ⌘O 居中弹框 */
+
+/* 面包屑条 ----------------------------------------------------
+   比下面的栏 2 头部（--toolbar-h）略高一点：它是整列的标题，不是工具。
+   底色就是栏 2 的，只靠一条浅线和下面分开，不做成又一块色带 */
+.psw-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+
+.psw-crumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  color: var(--c-fg);
+  text-align: left;
+  transition: background 0.12s;
+}
+.psw-crumb:hover, .psw-crumb.open { background: var(--c-hover); }
+/* 空空间：左半边只是空间名，右边让给「添加工程」 */
+.psw-crumb.psw-crumb-head { flex: 0 1 auto; }
+
+/* 空间名让着工程名先缩：工程才是这一列在说的东西 */
+.psw-crumb-space {
+  flex: 0 3 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+  font-size: var(--fs-md);
+  color: var(--c-fg-dim);
+}
+.psw-crumb-head .psw-crumb-space { max-width: none; }
+.psw-crumb-sep { flex: 0 0 auto; color: var(--c-fg-dim); opacity: 0.7; }
+.psw-crumb-proj {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.psw-crumb-proj.empty { color: var(--c-fg-dim); font-weight: 400; }
+.psw-crumb-icon {
+  flex: 0 0 auto;
+  color: var(--c-fg-dim);
+  transition: transform 0.15s;
+}
+.psw-crumb.open .psw-crumb-icon { transform: rotate(180deg); }
+
+.psw-crumb-add {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--hit-md-h);
+  padding: 0 8px;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius);
+  color: var(--c-accent);
+  font-size: var(--fs-md);
+}
+.psw-crumb-add:hover { background: var(--c-hover); }
+
+/* 切换弹框 -----------------------------------------------------
+   外壳（遮罩、开本、位置、动画）是 ui/Modal 的 ModalFrame，与空间管理同一副，这里只排框里的内容。
+   字号一律取 Modal.css 的 --modal-fs-* 档位，别写死数值 —— 写死了两个弹框迟早又各是各的。
+   工程行的右键菜单渲染在框里面，跟着弹框的层叠上下文走，不必另调层级 */
+.psw-pop { outline: none; }
+
+/* 搜索框是弹框的头，不是框中之框：只靠底线和下面分开。高度与 Modal 的标题栏一致 */
+.psw-filter {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--modal-head-h);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--c-line-soft);
+  cursor: text;
+}
+.psw-filter-icon { flex: 0 0 auto; color: var(--c-fg-dim); }
+.psw-filter input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--modal-fs-title);
+  color: var(--c-fg);
+}
+.psw-filter input::placeholder { color: var(--c-fg-dim); }
+.psw-kbd {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+  font-size: var(--modal-fs-label);
+  color: var(--c-fg-dim);
+  opacity: 0.8;
+}
+
+.psw-cols { flex: 1 1 auto; min-height: 0; display: flex; }
+
+/* 左栏：空间。底色用栏 2 的，与右栏的工程分出主次。
+   宽度按「SpaceMark + 六七个汉字的空间名 + 当前点 + 计数」放得下算，空间名才不至于一律被截 */
+.psw-side {
+  flex: 0 0 216px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px 6px;
+  background: var(--c-list);
+  border-right: 1px solid var(--c-line-soft);
+}
+.psw-spaces { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.psw-side-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid var(--c-line-soft);
+}
+.psw-spc {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--c-fg-mid);
+  font-size: var(--modal-fs-item);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.psw-spc:hover { background: var(--c-hover); color: var(--c-fg); }
+/* 正在看的空间：白卡片 + 细描边，像一张被抽出来的签。不用强调色 —— 强调色留给右栏「当前工程」 */
+.psw-spc.on {
+  background: var(--c-panel);
+  color: var(--c-fg);
+  font-weight: 500;
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+.psw-spc.act { color: var(--c-fg-dim); font-size: var(--modal-fs-text); }
+.psw-spc.act svg { flex: 0 0 auto; margin: 0 2px; }
+.psw-spc-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 当前所在的空间：一个小点。左栏能停在别的空间上，得有个地方说「你其实在这儿」 */
+.psw-spc-cur { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent); }
+.psw-spc-count {
+  flex: 0 0 auto;
+  font-size: var(--modal-fs-label);
+  color: var(--c-fg-dim);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.psw-spc.drafting { background: var(--c-panel); box-shadow: 0 0 0 1px var(--c-accent); }
+.psw-draft { flex: 1 1 auto; min-width: 0; font-size: var(--modal-fs-text); color: var(--c-fg); }
+.psw-draft::placeholder { color: var(--c-fg-dim); }
+.psw-side-err { padding: 2px 8px 4px; font-size: var(--modal-fs-meta); color: var(--c-danger); overflow-wrap: anywhere; }
+
+.psw-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+}
+
+/* 弹框里的高亮只跟 hi 走（键盘与指针都会改它），不用 :hover：
+   方向键移开之后，指针停着的那一行不该还亮着 */
+.psw-pop .psw-main .rail-item:hover:not(.hi):not(.menu-open) { background: none; }
+
+/* 工程行是与栏 1 共用的 ProjectList，栏 1 窄、用 13px；进了弹框按弹框的档位走，
+   与左栏的空间名、空间管理里的工程名同一个字号。改名框跟着变，进出编辑态才不跳 */
+.psw-pop .rail-name,
+.psw-pop .rail-rename { font-size: var(--modal-fs-item); }
+.psw-pop .rail-group,
+.psw-pop .rail-group-input,
+.psw-pop .rail-count { font-size: var(--modal-fs-label); }
+.psw-pop .rail-empty,
+.psw-pop .rail-empty-add,
+.psw-pop .rail-error { font-size: var(--modal-fs-meta); }
+
+.psw-sec {
+  padding: 10px 8px 3px;
+  font-size: var(--modal-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-fg-dim);
+  user-select: none;
+}
+.psw-side > .psw-sec { padding-top: 6px; }
+.psw-main > .psw-sec:first-child { padding-top: 4px; }
+/* 没有「最近」时，「全部工程」与下面的列表之间只留一点空隙 */
+.psw-gap { height: 6px; }
+
+.psw-none {
+  padding: 28px 8px;
+  color: var(--c-fg-dim);
+  font-size: var(--modal-fs-meta);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* 底栏：左边按键提示，右边动作。左右留白与 Modal 的底部条一致 */
+.psw-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 10px 0 14px;
+  border-top: 1px solid var(--c-line-soft);
+  background: var(--c-list);
+  user-select: none;
+}
+.psw-hint { font-size: var(--modal-fs-label); color: var(--c-fg-dim); white-space: nowrap; }
+.psw-hint kbd {
+  font-family: var(--font-ui);
+  font-size: var(--modal-fs-label);
+  margin-right: 2px;
+  padding: 0 4px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+}
+.psw-foot-sp { flex: 1 1 auto; }
+.psw-foot-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--hit-md-h);
+  padding: 0 7px;
+  border-radius: 5px;
+  color: var(--c-fg-dim);
+  font-size: var(--modal-fs-meta);
+  transition: background 0.12s, color 0.12s;
+}
+.psw-foot-btn.icon { width: var(--hit-md-w); padding: 0; justify-content: center; }
+.psw-foot-btn:hover { background: var(--c-hover); color: var(--c-fg); }
+/* 窄窗口：提示让位给动作 */
+@media (max-width: 620px) { .psw-hint { display: none; } }

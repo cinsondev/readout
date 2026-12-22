@@ -1,0 +1,33 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+coverage
+e2e/.output
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Agents：公开的约定写在 AGENTS.md，下面两项是各人本机的
+.claude/
+CLAUDE.md
+
+# 本地留存的大件安装器（如 WebView2 离线安装器），不进仓库
+vendor/

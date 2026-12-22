@@ -1,0 +1,58 @@
+/* 代码块的换行开关与长块折叠。基础样式（.cb / .cb-bar / .cb-copy）在 markdown.css，
+   这里只加新东西，不改那边的规则。 */
+
+.cb-acts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 与复制按钮同一副样子：悬停代码块才出现，平时不压在语言名旁边抢视线 */
+.cb-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-sm-w);
+  height: var(--hit-sm-h);
+  border-radius: 4px;
+  color: var(--c-fg-dim);
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+.cb:hover .cb-act,
+.cb-act:focus-visible,
+.cb-copy:focus-visible { opacity: 1; }
+.cb-act:hover { background: var(--c-hover); color: var(--c-fg); }
+.cb-act.on { color: var(--c-accent); }
+
+/* 自动换行：长命令、长 URL 没有空格可断，anywhere 才能在任意处折下来 */
+.cb[data-wrap] .cb-body pre.shiki {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 折叠：高度由 CodeBlock 量出第 21 行的位置写进 --cb-fold-h；
+   calc 是高亮器就位前的兜底，数值对应 markdown.css 里 pre 的字号 / 行高 / 上内边距 */
+.cb[data-folded] .cb-body {
+  max-height: var(--cb-fold-h, calc(20 * 1.62 * 12.5px + 11px));
+  overflow-y: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+}
+
+.cb-fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 28px;
+  border-top: 1px solid var(--c-line-soft);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  user-select: none;
+  transition: color 0.12s, background 0.12s;
+}
+.cb-fold:hover { color: var(--c-fg); background: var(--c-hover); }
+/* 折叠时渐隐本身就是边界，再画一条线反而像代码到此为止 */
+.cb[data-folded] .cb-fold { border-top-color: transparent; }

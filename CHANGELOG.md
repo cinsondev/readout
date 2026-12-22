@@ -1,0 +1,17 @@
+# Changelog
+
+Notable changes to Readout. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+First public version.
+
+### Added
+
+- Mount project folders into spaces and read their Markdown in one window, with tabs, full-text search, highlights and notes, reading progress, PDF export and a read-only view of agent memory.
+- English and Simplified Chinese interface that follows the system language.
+- “Open with” support on Windows and Linux. A second launch hands its files to the window that is already open.
+
+### Security
+
+- Links to scripts, programs and other files that could run code are shown in the file manager instead of being opened.

@@ -1,0 +1,74 @@
+/* 页内查找条：浮在正文右上角（与悬浮工具栏同一位置），不挤占正文高度。
+   打开时工具栏由 :has 隐藏，避免两者重叠。 */
+.findbar {
+  position: absolute;
+  top: 10px;
+  right: calc(var(--toc-w, 168px) + 16px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  box-shadow: 0 6px 24px var(--c-shadow);
+  animation: findbar-in 0.12s ease-out;
+}
+@keyframes findbar-in { from { transform: translateY(-6px); opacity: 0; } }
+
+.findbar input {
+  width: 178px;
+  font-size: var(--fs-md);
+}
+.findbar input::placeholder { color: var(--c-fg-dim); }
+
+/* 模式切换。与导航按钮区分：选中用 accent 描边而非纯图标高亮。 */
+.findbar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-md-w);
+  height: var(--hit-md-h);
+  border-radius: var(--radius);
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+}
+.findbar-toggle:hover { background: var(--c-hover); color: var(--c-fg); }
+.findbar-toggle.on {
+  color: var(--c-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 50%, transparent);
+}
+
+.findbar-count {
+  min-width: 52px;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.findbar-count.none { color: var(--c-danger); }
+
+.findbar button:not(.findbar-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-md-w);
+  height: var(--hit-md-h);
+  border-radius: var(--radius);
+  color: var(--c-fg-dim);
+}
+.findbar button:not(.findbar-toggle):hover { background: var(--c-hover); color: var(--c-fg); }
+.findbar button:disabled { opacity: 0.35; }
+
+/* 命中高亮。用 Highlight API 画在文本上，不改 DOM。 */
+::highlight(readout-find) {
+  background: color-mix(in srgb, var(--c-accent) 28%, transparent);
+  color: inherit;
+}
+::highlight(readout-find-current) {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}

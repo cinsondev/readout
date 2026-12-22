@@ -1,0 +1,93 @@
+/* 系统栏（TitleBar.tsx）：左段、右段与搜索入口。中间的标签栏在 TabStrip.css。 */
+.sysbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  height: var(--sysbar-h);
+  padding-right: var(--sysbar-pad-right);
+  background: var(--c-rail);
+  /* 底边线画成内阴影而不是 border：当前标签的底色要能盖住它，和正文连成一片 */
+  box-shadow: inset 0 -1px 0 var(--c-line);
+  user-select: none;
+}
+
+/* macOS：窗口用 titleBarStyle=Overlay，红绿灯浮在内容之上，
+   所以左侧必须留出约 82px，否则按钮会压住折叠按钮。 */
+:root[data-platform="macos"] {
+  --sysbar-pad-left: 82px;
+  --sysbar-pad-right: 0px;
+}
+
+/* Windows / Linux：窗口仍保留系统原生标题栏（decorations 未关闭），
+   最小化/最大化/关闭在原生标题栏里，不会与本条重叠，因此两侧无需留白。
+   若将来改成无边框（decorations:false）自绘窗口按钮，
+   把右侧留白调到 146px 并在这里放三个控制按钮即可。 */
+:root[data-platform="windows"],
+:root[data-platform="linux"] {
+  --sysbar-pad-left: 14px;
+  --sysbar-pad-right: 0px;
+}
+
+/* 左段：宽度由 TitleBar 按列宽算好写在 style 上，右边缘贴着栏 1 分割线的左侧。
+   这里不画竖线：分割线只属于下面的栏，延伸进系统栏会把标签栏切成两截。
+   收起时缩到正好放下折叠按钮（左留白 + 26px 按钮 + 12px 右内边距）；
+   写成定值而不是 auto，宽度才能和下面的栏一起过渡 */
+.sysbar-side {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 var(--sysbar-pad-left);
+}
+.sysbar-side.collapsed { width: calc(var(--sysbar-pad-left) + 38px); }
+/* 与下面的栏同一套过渡，开关条件见 ThreeColumn.css */
+body.sidebar-anim .sysbar-side { transition: width var(--sidebar-dur) var(--sidebar-ease); }
+
+.sysbar-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-lg-w);
+  height: var(--hit-lg-h);
+  border-radius: var(--radius);
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.sysbar-btn:hover { background: var(--c-hover); color: var(--c-fg); }
+
+/* 右段：搜索入口贴着窗口右边缘，左右留出外间距。
+   Windows 原生标题栏保留窗口按钮，不与本条重叠，但仍留 12px 视觉边距 */
+.sysbar-tail {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+
+/* 搜索入口：只有图标 + 快捷键，不写「搜索」二字 —— 放大镜已经说了这是什么 */
+.sysbar-search {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--hit-lg-h);
+  padding: 0 8px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  color: var(--c-fg-dim);
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  transition: border-color 0.12s, color 0.12s;
+}
+.sysbar-search:hover {
+  border-color: var(--c-fg-dim);
+  color: var(--c-fg-mid);
+}
+.sysbar-search svg { flex: 0 0 auto; }
+.sysbar-search kbd {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  opacity: 0.7;
+}

@@ -1,0 +1,200 @@
+/* 标签栏居中撑满，右侧留小间距与搜索入口隔开；窗口拖动区由 sysbar-tail 提供。
+   整排标签比系统栏矮 6px、坐在底部：当前标签是一张圆角卡片，上沿要有一段露出来的底色
+   才看得出是「卡片」而不是「整格反白」。非当前标签同样高度，文字基线才对得齐 */
+.tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-right: 8px;
+}
+
+.tabs-scroll {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: calc(var(--sysbar-h) - 6px);
+  /* 右侧留出一个弧角的宽度：当前标签底部向外弯的弧线画在标签盒子之外，
+     不留的话最后一个标签的弧角会被滚动容器裁掉。左侧不留：第一个标签的左边线
+     要正好压在栏 1 的分割线上（系统栏左段的宽度已经为它让出了那 1px），
+     它在左侧也不画弧角（见下面 .tab.active 的首个标签规则） */
+  padding: 0 var(--radius) 0 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tabs-scroll::-webkit-scrollbar { display: none; }
+/* 滚动条藏起来了，两端用渐隐告诉人「这边还有」；哪边能滚由 TabStrip 量过后写在 class 上 */
+.tabs-scroll.fade-l { mask-image: linear-gradient(to right, transparent, #000 28px); }
+.tabs-scroll.fade-r { mask-image: linear-gradient(to left, transparent, #000 28px); }
+.tabs-scroll.fade-l.fade-r {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+/* 宽度按标题走，上限之内长标题多给一点、短标题不空着 —— 中文标题信息密度高，
+   等宽方案下「文档索引」留一大块空白而十一个字的标题却被截断。
+   放不下时一起收窄到下限，再往后才横向滚动。宽度仍写在 width 上而不是 flex-basis：
+   滚动容器的固有宽度按子项的 width 算，只给 flex-basis 的话容器会缩成「标题有多长就多宽」 */
+.tab {
+  position: relative;
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 240px;
+  min-width: 116px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  /* 右侧固定留出关闭按钮的位置（6px 边距 + 18px 按钮），不随悬停与选中增减，标签宽度才不会跳。
+     非当前标签的按钮不显示，标题会借用这块地方（见 .tab-label），按钮悬停出现时再把它下面的字让开 */
+  padding: 0 24px 0 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: var(--fs-md);
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.tab:hover { background: var(--c-hover); color: var(--c-fg-mid); }
+
+/* 标签之间的分隔是一截居中的短线，不是通高的栅栏；贴着当前 / 悬停标签的那一截隐去，
+   卡片轮廓才不会被它顶出一个毛刺 */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 9px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--c-line);
+  transition: opacity 0.12s;
+}
+.tab.active::after,
+.tab:hover::after,
+.tab.dragging::after,
+.tab:has(+ .tab.active)::after,
+.tab:has(+ .tab:hover)::after { opacity: 0; }
+
+/* 当前标签：正文的底色加一圈描边，盖住系统栏的底边线，和下面的正文连成一片。
+   不再画顶部的强调色条 —— 有了轮廓就够认，橙色留给真正要人处理的事 */
+.tab.active {
+  z-index: 1;
+  background: var(--c-panel);
+  border-color: var(--c-line);
+  color: var(--c-fg);
+}
+/* 底部两角向外弯的弧线，让卡片像是从正文区长出来的，而不是一块贴上去的方片。
+   每个角是一个 r×r 的小方块，用径向渐变挖掉靠外上方的四分之一圆：圆外填正文底色，
+   圆周描一圈线接上标签的竖边与系统栏的底边线。方块比 r 宽 1px，多出的一列盖住
+   标签竖边在弧线以下的那一小截 —— 否则直线会在弧线内侧露出一个短桩。
+   压在相邻标签之上（z-index），弧角才不会被右邻的悬停底色盖掉 */
+.tab.active::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--radius));
+  right: calc(-1 * var(--radius));
+  bottom: 0;
+  height: var(--radius);
+  pointer-events: none;
+  --fillet-l: radial-gradient(circle at 0 0,
+    transparent calc(var(--radius) - 1px), var(--c-line) calc(var(--radius) - 0.5px),
+    var(--c-line) var(--radius), var(--c-panel) calc(var(--radius) + 0.5px));
+  --fillet-r: radial-gradient(circle at 100% 0,
+    transparent calc(var(--radius) - 1px), var(--c-line) calc(var(--radius) - 0.5px),
+    var(--c-line) var(--radius), var(--c-panel) calc(var(--radius) + 0.5px));
+  background:
+    var(--fillet-l) left bottom / calc(var(--radius) + 1px) var(--radius) no-repeat,
+    var(--fillet-r) right bottom / calc(var(--radius) + 1px) var(--radius) no-repeat;
+}
+/* 第一个标签的左边线与栏 1 的分割线在同一条竖直线上，左侧不画弧角：
+   弧线会把这条线在系统栏底边处向左撇出 6px，和下面笔直的分割线接不上。
+   选第一个标签用 :not(.tab ~ .tab) 而不是 :first-child，dnd-kit 会往容器里塞隐藏节点 */
+.tab.active:not(.tab ~ .tab)::before {
+  background: var(--fillet-r) right bottom / calc(var(--radius) + 1px) var(--radius) no-repeat;
+}
+.tab.active.dragging::before { display: none; }
+
+/* 三类标签的图标各用各的色：文档不带图标，临时查看是「看见」的蓝，记忆是 agent 的靛蓝 */
+.tab-icon { flex: 0 0 auto; }
+.tab-ext { color: var(--c-info); }
+.tab-mem { color: var(--c-mem); }
+
+/* 标题区：溢出用渐隐而不是省略号 —— 中文的「…」要吃掉整整一个字位。
+   撑满标签的内容区（flex-grow）而不是按标题收缩：下面的遮罩按百分比定位，
+   只有标题区的右缘固定在标签上，遮罩才总落在关闭按钮那一带，短标题不会被误切。
+   当前标签：关闭按钮常驻，右侧留 10px 做渐隐带（padding），标题放得下时离带子还有距离、
+   不会被莫名淡掉；溢出的字在按钮左缘之前已淡到看不见 */
+.tab-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-right: 10px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 10px), transparent);
+}
+/* 非当前标签：按钮不在，标题向右借用它的位置（负外边距盖进标签的右内边距），
+   同样的宽度能多露 5 个字；溢出直接硬切 —— 一排淡出的字尾看着像没对上焦。
+   悬停时按钮出现，把它下面的字硬切掉（切口留在按钮左缘外 2px） */
+.tab:not(.active) .tab-label {
+  margin-right: -12px;
+  padding-right: 0;
+  mask-image: none;
+}
+.tab:not(.active):hover .tab-label {
+  mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent calc(100% - 14px));
+}
+/* 预览标签：「下一次单击会替换它」。不用斜体 —— 中文没有真斜体，合成的倾斜几乎看不出来 */
+.tab.preview .tab-title {
+  color: var(--c-fg-dim);
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 3px;
+}
+.tab-hint {
+  margin-left: 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+
+/* 关闭按钮只在当前标签与悬停时出现，其余时候不和标题抢位置。
+   悬停底色用强调色的浅底：标签本身的悬停已经是灰底，再叠一层灰看不出来 */
+.tab-close {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-sm-w);
+  height: var(--hit-sm-h);
+  border-radius: 4px;
+  color: var(--c-fg-dim);
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+.tab:hover .tab-close,
+.tab.active .tab-close { opacity: 1; }
+.tab-close:hover { background: var(--c-accent-soft); color: var(--c-accent); }
+
+/* 拖动中的标签浮在相邻标签之上；带底色，否则半透明的它压在别的标签上会糊成一片 */
+.tab.dragging {
+  z-index: 2;
+  background: var(--c-panel);
+  border-color: var(--c-line);
+  box-shadow: 0 4px 14px var(--c-shadow);
+}
+
+/* 「全部标签」：只在标签多到滚动时出现，列出来点一下就能跳过去 */
+.tabs-more {
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-lg-w);
+  height: var(--hit-lg-h);
+  margin-left: 4px;
+  border-radius: 4px;
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.tabs-more:hover { background: var(--c-hover); color: var(--c-fg); }

@@ -1,0 +1,15 @@
+# git 钩子，`pnpm install` 时自动装上。只放几秒内能完成的；完整检查是 `pnpm verify`，CI 也会跑。
+pre-commit:
+  parallel: true
+  commands:
+    eslint:
+      glob: "*.{ts,tsx}"
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    rustfmt:
+      glob: "*.rs"
+      run: rustfmt --check --edition 2021 {staged_files}
+
+pre-push:
+  commands:
+    verify:
+      run: pnpm verify --fast

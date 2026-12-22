@@ -1,0 +1,106 @@
+/* 全局基线：重置、滚动条、应用外壳，以及各处共用的 .empty-hint / .btn。颜色与尺寸一律取 tokens.css。 */
+@import "./tokens.css";
+
+* { box-sizing: border-box; }
+
+/* 拖列宽时宽度要跟手，不能被侧栏的收起动画拖慢半拍 */
+body.resizing .side,
+body.resizing .sysbar-side { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --sidebar-dur: 0s; }
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;               /* 三栏各自滚动，窗口本身永不滚 */
+}
+
+body {
+  font-family: var(--font-ui);
+  /* 不在 tokens.css 的五档里，有意保留：它是所有没写字号的元素（弹框正文、.btn 等）的兜底，
+     改它会一次牵动全部这些地方，应先逐处给出档位再动这里 */
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c-fg);
+  background: var(--c-canvas);
+  -webkit-font-smoothing: antialiased;
+  /* 桌面应用默认不该能选中 UI 文字；正文区单独放开 */
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: padding-box;
+}
+*:hover::-webkit-scrollbar-thumb { background: var(--c-fg-dim); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* 应用外壳：系统栏 + 主体，两者垂直排列，主体自己再分栏 */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.app-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 通用小组件 ------------------------------------------------ */
+
+.empty-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 32px;
+  color: var(--c-fg-dim);
+  text-align: center;
+  font-size: var(--fs-md);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius);
+  color: var(--c-fg-mid);
+  transition: background 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--c-hover); color: var(--c-fg); }
+.btn-primary {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+.btn-primary:hover { background: var(--c-accent); color: var(--c-on-accent); filter: brightness(1.08); }
+.btn-danger:hover { background: var(--c-danger); color: var(--c-on-accent); }
+.btn:disabled { opacity: 0.4; }

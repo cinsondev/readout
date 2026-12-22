@@ -1,0 +1,287 @@
+/* Markdown 正文排版。
+   中文为主的技术文档：行高偏松、标题层级靠字重和间距区分而不是靠尺寸暴涨。 */
+
+.markdown-body {
+  max-width: var(--content-max, 860px);
+  margin: 0 auto;
+  padding: 8px 0 96px;
+  font-size: var(--content-font, 15px);
+  line-height: 1.78;
+  color: var(--c-fg);
+  user-select: text;            /* 正文可选中，与 UI 区别对待 */
+  cursor: auto;
+}
+
+/* 标题 -------------------------------------------------- */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin: 1.9em 0 0.7em;
+  line-height: 1.35;
+  font-weight: 600;
+  scroll-margin-top: 20px;      /* 锚点跳转不被顶栏挡住 */
+}
+.markdown-body h1 { margin-top: 0; font-size: 1.72em; letter-spacing: -0.01em; }
+.markdown-body h2 {
+  font-size: 1.3em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--c-line);
+}
+.markdown-body h3 { font-size: 1.12em; }
+.markdown-body h4 { font-size: 1em; }
+.markdown-body h5,
+.markdown-body h6 { font-size: 0.94em; color: var(--c-fg-mid); }
+
+/* 段落与行内 --------------------------------------------- */
+.markdown-body p { margin: 0 0 1.05em; }
+
+/* 中英混排与断行 */
+/* 中英文、中文与数字之间自动留出约 1/8 字宽的空隙，作者手写了空格的不会再叠加。
+   只作用于成段的文字；代码里的字符间距是内容的一部分，不能改 */
+.markdown-body :is(p, li, th, td, h1, h2, h3, h4, h5, h6) { text-autospace: normal; }
+.markdown-body :is(p, li, th, td, h1, h2, h3, h4, h5, h6) code { text-autospace: no-autospace; }
+/* 段尾不留单独一个字：中文一行能放四五十个字，末行孤零零一个「。」最扎眼 */
+.markdown-body :is(p, li) { text-wrap: pretty; }
+/* 标题也用 pretty 而不是 balance。balance 为了让各行等长会把断点挪到行中间，
+   英文只能落在词间还好，中文每个字都是断点，结果是「跨 / 仓库契约」这种把词劈开的折行；
+   pretty 照常填满前面的行，只在末行会孤零零剩一两个字时往回挪，词被切开的概率小得多。
+   不支持 pretty 的旧 WebKit 退回普通折行，也比 balance 的切词好 */
+.markdown-body :is(h1, h2, h3, h4, h5, h6) { text-wrap: pretty; }
+.markdown-body strong { font-weight: 600; }
+.markdown-body em { font-style: italic; }
+.markdown-body del { color: var(--c-fg-dim); }
+
+.markdown-body a {
+  color: var(--c-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-accent) 35%, transparent);
+  transition: border-color 0.12s;
+}
+.markdown-body a:hover { border-bottom-color: var(--c-accent); }
+.markdown-body a.link-file { border-bottom-style: dashed; }
+
+/* 行内代码 */
+.markdown-body :not(pre) > code {
+  padding: 0.14em 0.4em;
+  border-radius: 4px;
+  background: var(--c-hover);
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  color: var(--c-fg);
+  word-break: break-word;
+}
+
+/* 列表 -------------------------------------------------- */
+.markdown-body ul,
+.markdown-body ol { margin: 0 0 1.05em; padding-left: 1.6em; }
+.markdown-body li { margin: 0.28em 0; }
+.markdown-body li > ul,
+.markdown-body li > ol { margin: 0.28em 0; }
+.markdown-body li::marker { color: var(--c-fg-dim); }
+
+/* GFM 任务列表 */
+.markdown-body li input[type="checkbox"] {
+  margin-right: 0.5em;
+  accent-color: var(--c-accent);
+}
+
+/* 引用块 ------------------------------------------------ */
+.markdown-body blockquote {
+  margin: 0 0 1.05em;
+  padding: 0.1em 0 0.1em 1.1em;
+  border-left: 3px solid var(--c-line);
+  color: var(--c-fg-mid);
+}
+.markdown-body blockquote > :last-child { margin-bottom: 0; }
+
+/* 分隔线 */
+.markdown-body hr {
+  margin: 2.4em 0;
+  border: none;
+  border-top: 1px solid var(--c-line);
+}
+
+/* 图片 -------------------------------------------------- */
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--c-hover);   /* 加载中/失败时不至于是一片空白 */
+}
+
+/* 表格 -------------------------------------------------- */
+/* 样式随组件放在 Table.css：列宽规则、冻结首列、全屏查看都和 Table.tsx 里算出的类名绑在一起 */
+
+/* 代码块 ------------------------------------------------ */
+.cb {
+  position: relative;
+  margin: 0 0 1.2em;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--c-list);
+}
+
+.cb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--c-line-soft);
+  background: var(--c-hover);
+}
+.cb-lang {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-fg-dim);
+  text-transform: lowercase;
+  user-select: none;
+}
+.cb-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-sm-w);
+  height: var(--hit-sm-h);
+  border-radius: 4px;
+  color: var(--c-fg-dim);
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+.cb:hover .cb-copy { opacity: 1; }
+.cb-copy:hover { background: var(--c-hover); color: var(--c-fg); }
+
+.cb-body { overflow-x: auto; }
+.cb-body pre.shiki {
+  margin: 0;
+  padding: 11px 14px;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  /* 正文排版的一部分（CodeBlock.css 的折叠高度按它算），不随界面字号档位走 */
+  font-size: 12.5px;
+  line-height: 1.62;
+  tab-size: 2;
+}
+.cb-body code { font-family: inherit; }
+
+/* shiki 双主题：默认取亮色变量，暗色主题下整体切到 --shiki-dark */
+.cb-body .shiki span { color: var(--shiki-light); }
+:root[data-theme="dark"] .cb-body .shiki span { color: var(--shiki-dark); }
+
+/* mermaid ----------------------------------------------- */
+.mm {
+  position: relative;
+  margin: 0 0 1.4em;
+}
+.mermaid-box {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-list);
+  overflow-x: auto;
+}
+.mermaid-box svg { max-width: 100%; height: auto; }
+
+/* 悬停才出现的工具条：图是拿来读的，常驻按钮会压住图的右上角 */
+.mm-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.mm:hover .mm-actions,
+.mm-actions:focus-within { opacity: 1; }
+
+/* 图表按钮：正文工具条与全屏查看器共用。默认是悬停在图 / 表上的行内档，全屏查看器里覆写成主操作档 */
+.dg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-sm-w);
+  height: var(--hit-sm-h);
+  border-radius: 4px;
+  color: var(--c-fg-dim);
+}
+.dg-btn:hover { background: var(--c-hover); color: var(--c-fg); }
+.dg-btn.busy { opacity: 0.45; cursor: progress; }
+
+.mermaid-error {
+  margin: 0 0 1.2em;
+  padding: 12px 14px;
+  border: 1px solid var(--c-danger);
+  border-radius: var(--radius);
+  background: var(--c-accent-soft);
+  font-size: var(--fs-md);
+}
+.mermaid-error-title { font-weight: 600; color: var(--c-danger); margin-bottom: 6px; }
+.mermaid-error pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-mid);
+}
+.mermaid-error summary { margin-top: 8px; color: var(--c-fg-dim); cursor: default; }
+
+/* 脚注 / 其他 -------------------------------------------- */
+.markdown-body sup a { border-bottom: none; }
+.markdown-body kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--c-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--c-hover);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* 链接状态 ---------------------------------------------- */
+/* 指向不存在文件的文档链接：红色虚线，悬停看 title 知道是哪一篇丢了 */
+.markdown-body a.link-missing {
+  color: var(--c-danger);
+  border-bottom: 1px dashed color-mix(in srgb, var(--c-danger) 55%, transparent);
+}
+/* 越出挂载点的链接：点了才知道落在哪个簇，用点线区分 */
+.markdown-body a.link-cross { border-bottom-style: dotted; }
+
+.md-img-pending {
+  display: inline-block;
+  width: 100%;
+  height: 80px;
+  border-radius: var(--radius);
+  background: var(--c-hover);
+}
+.md-img-missing {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px dashed var(--c-danger);
+  border-radius: var(--radius);
+  color: var(--c-danger);
+  font-size: 0.85em;
+  cursor: help;
+}
+/* 替代文字 / 文件名是「哪张图」，原因才是要看的，名字退一档 */
+.md-img-name { color: var(--c-fg-mid); }
+
+/* GFM 脚注区的「Footnotes」标题带 sr-only：只给读屏器，视觉上隐藏 */
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

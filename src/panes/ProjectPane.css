@@ -1,0 +1,119 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* 切换器钉在栏 1 顶部，紧贴系统栏下方。两行文字加标识块，高度固定 48px，
+   底边一条浅线把它与可滚动的工程列表分开 */
+.rail-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+
+/* 空间切换器 ---------------------------------------------- */
+
+.rail-switch {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 7px;
+  border-radius: var(--radius);
+  color: var(--c-fg);
+  transition: background 0.12s;
+}
+.rail-switch:hover, .rail-switch.open { background: var(--c-hover); }
+
+.rail-switch-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+.rail-space-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* 「选择空间」是状态不是名字，不加粗（只在启动瞬间、空间还没落位时出现） */
+.rail-space-name.empty { color: var(--c-fg-dim); font-weight: 400; }
+.rail-space-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail-switch-icon {
+  flex: 0 0 auto;
+  color: var(--c-fg-dim);
+  transition: transform 0.15s;
+}
+.rail-switch.open .rail-switch-icon { transform: rotate(180deg); }
+
+
+.rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px 12px;
+}
+
+/* 「全部工程」与下面的工程列表隔开一点：它是视图入口，不是列表里的一个工程，也不参与拖动 */
+.rail-all-wrap { margin-bottom: 6px; }
+
+/* 底部签名行 --------------------------------------------------
+   高度沿用 --statusbar-h，与下面贯穿全宽的底栏同一副开本。
+   左内边距 16px：符号的视觉中心对齐上面列表的色点（scroll 8 + item 8 + 槽位中心 7） */
+.rail-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--statusbar-h);
+  padding: 0 6px 0 16px;
+  border-top: 1px solid var(--c-line-soft);
+  user-select: none;
+}
+.rail-foot .brand-glyph { flex: 0 0 auto; }
+/* 衬线字标：阅读器该有的书页气质。WKWebView 里 ui-serif 就是 New York，不用打包字体 */
+.rail-foot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  /* 品牌字标：衬线字的视觉大小与无衬线不同，按字标本身调，不取 --fs-* 档位 */
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--c-fg-mid);
+}
+.rail-foot-add {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-md-w);
+  height: var(--hit-md-h);
+  margin-left: auto;
+  border-radius: 5px;
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.rail-foot-add:hover { background: var(--c-hover); color: var(--c-fg); }

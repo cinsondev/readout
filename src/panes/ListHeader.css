@@ -1,0 +1,83 @@
+/* 栏 2 头部：一行。左「文档 | 记忆」，右小图标。.dl-head 记忆列表共用。 */
+
+.dl-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: var(--toolbar-h);
+  padding: 0 6px 0 10px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+
+/* —— 文字 tab：只靠字重和一条底线区分，比胶囊分段器轻得多 —— */
+.lh-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 12px;
+}
+.lh-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 1px;
+  font-size: var(--fs-md);
+  color: var(--c-fg-dim);
+  transition: color 0.12s;
+}
+.lh-tabs button:hover { color: var(--c-fg-mid); }
+.lh-tabs button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.lh-tabs button[aria-disabled="true"]:hover { color: var(--c-fg-dim); }
+.lh-tabs button.on {
+  color: var(--c-fg);
+  font-weight: 600;
+}
+/* 底线压在头部的分隔线上，像是从那条线上长出来的 */
+.lh-tabs button.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c-fg-mid);
+}
+
+.lh-busy {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 5px;
+  height: 5px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--c-fg-dim);
+  animation: lh-pulse 1.2s ease-in-out infinite;
+}
+@keyframes lh-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+.lh-tools {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lh-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-md-w);
+  height: var(--hit-md-h);
+  border-radius: 5px;
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.lh-icon:hover { background: var(--c-hover); color: var(--c-fg); }
+.lh-icon.on { color: var(--c-fg); background: var(--c-hover); }

@@ -1,0 +1,116 @@
+/* 没开标签时的入口页。窄列居中、没有卡片与插画：正文区空着只是片刻，
+   它的任务是「点一下就开始读」，不是一张要人停下来看的首页。 */
+.wl {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  user-select: none;
+}
+/* margin: auto 0 让内容在够高时垂直居中、不够高时从顶上开始滚，不会被裁掉上半截 */
+.wl-col {
+  width: min(420px, 100%);
+  margin: auto 0;
+  padding: 40px 24px;
+}
+.wl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wl-lead {
+  margin: 0 0 6px;
+  font-size: var(--fs-lg);
+  color: var(--c-fg-mid);
+  text-align: center;
+}
+.wl-note {
+  margin: 0 0 16px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--c-fg-dim);
+}
+.wl-add { font-size: var(--fs-md); }
+
+.wl-sec + .wl-sec { margin-top: 22px; }
+.wl-h {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--c-fg-dim);
+}
+
+/* 一条两行：标题 + 行尾小字；第二行是位置。与栏 2 的两行条目同一种读法 */
+.wl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 1px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  text-align: left;
+  transition: background 0.12s;
+}
+.wl-row:hover { background: var(--c-hover); }
+.wl-row-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  color: var(--c-fg);
+}
+.wl-row-aside {
+  align-self: center;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* 目录放不下时从开头省略、保住末尾（rtl + 里层 bdi），同栏 2 */
+.wl-row-where {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+
+.wl-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-top: 28px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+.wl-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.wl-key kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  background: var(--c-panel);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--c-fg-mid);
+}

@@ -1,0 +1,46 @@
+name: Dependencies
+
+# 单独一个工作流：新公布的漏洞会让没改过依赖的 PR 也变红，不该拦住无关的改动。
+# 依赖有变化时查，另外每周查一次
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'src-tauri/Cargo.toml'
+      - 'src-tauri/Cargo.lock'
+      - 'src-tauri/deny.toml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/dependencies.yml'
+  pull_request:
+    paths:
+      - 'src-tauri/Cargo.toml'
+      - 'src-tauri/Cargo.lock'
+      - 'src-tauri/deny.toml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/dependencies.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: cargo-deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+
+  npm:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      # 只看会打进应用的依赖。开发依赖的漏洞由 Dependabot 提醒
+      - run: pnpm audit --prod --audit-level=high

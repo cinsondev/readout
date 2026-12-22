@@ -1,0 +1,32 @@
+/* 全局提示条（Toast.tsx）：底部居中，浮在所有弹框之上。 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--statusbar-h) + 18px);  /* 让出底栏 */
+  z-index: 120;
+  max-width: 60vw;
+  padding: 8px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  color: var(--c-fg);
+  font-size: var(--fs-md);
+  box-shadow: 0 8px 28px var(--c-shadow);
+  transform: translateX(-50%);
+  animation: toast-in 0.16s ease-out;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.toast-act {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toast-act:hover { text-decoration: underline; }

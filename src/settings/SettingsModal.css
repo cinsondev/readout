@@ -1,0 +1,164 @@
+/* 左右分栏：body 的内边距与滚动交给分栏自己管 —— 左栏不动，只有右栏滚 */
+.st-modal .modal-body {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.st-split {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.st-nav {
+  flex: 0 0 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--c-line-soft);
+  background: var(--c-list);
+  overflow-y: auto;
+}
+/* 行的尺寸与圆角同栏 1 的工程行，看得出是「同一种导航」；选中态是强调色浅底 */
+.st-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  font-size: var(--modal-fs-text);
+  color: var(--c-fg-mid);
+  text-align: left;
+  transition: background 0.1s, color 0.1s;
+}
+.st-nav-item svg { flex: 0 0 auto; }
+.st-nav-item:hover { background: var(--c-hover); color: var(--c-fg); }
+.st-nav-item.active {
+  background: var(--c-active);
+  color: var(--c-accent);
+  font-weight: 500;
+}
+
+.st-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 24px 24px;
+}
+.st-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--c-fg);
+}
+
+.st-section { margin-bottom: 22px; }
+.st-section h3 {
+  margin: 0 0 8px;
+  font-size: var(--modal-fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-fg-dim);
+  text-transform: uppercase;
+}
+.st-desc {
+  margin: -2px 0 10px;
+  font-size: var(--modal-fs-meta);
+  color: var(--c-fg-dim);
+}
+
+.st-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--c-line-soft);
+}
+.st-row:first-of-type { border-top: none; }
+.st-label {
+  /* 按英文说明定宽：再窄，两句话的提示要折成七八行 */
+  flex: 0 0 210px;
+  padding-top: 3px;
+  font-size: var(--modal-fs-text);
+  color: var(--c-fg);
+}
+.st-hint {
+  margin-top: 2px;
+  font-size: var(--modal-fs-meta);
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.st-control {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.st-control input[type="range"] { width: 240px; accent-color: var(--c-accent); }
+.st-control input[type="checkbox"] { margin-top: 5px; accent-color: var(--c-accent); }
+
+/* 分栏后右栏变窄，编辑器那排 7 个选项放不下：整体换行，而不是把每个按钮挤成竖排 */
+.st-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--c-hover);
+}
+.st-seg button {
+  padding: 3px 10px;
+  white-space: nowrap;
+  border-radius: 4px;
+  font-size: var(--modal-fs-text);
+  color: var(--c-fg-mid);
+}
+.st-seg button:hover { color: var(--c-fg); }
+.st-seg button.active {
+  background: var(--c-panel);
+  color: var(--c-accent);
+  box-shadow: 0 1px 2px var(--c-shadow);
+}
+
+.st-input,
+.st-textarea {
+  width: 100%;
+  max-width: 360px;
+  padding: 5px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-list);
+  font-size: var(--modal-fs-text);
+}
+.st-textarea {
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  resize: vertical;
+}
+.st-input:focus,
+.st-textarea:focus { border-color: var(--c-accent); }
+.st-inline { align-self: flex-start; font-size: var(--modal-fs-meta); }
+
+/* 记忆设置：复选框后面跟一句说明 */
+.st-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--modal-fs-text);
+  color: var(--c-fg-mid);
+}
+.st-check input[type="checkbox"] { margin: 0; accent-color: var(--c-accent); }
+.st-note { font-size: var(--modal-fs-meta); color: var(--c-fg-dim); }
+/* 配置目录：整串显示、折行而不省略 —— 多账号时最能区分的是中段的账号 id */
+.st-path {
+  flex: 1 1 100%;
+  font-family: var(--font-mono);
+  font-size: var(--modal-fs-meta);
+  color: var(--c-fg-mid);
+  word-break: break-all;
+}

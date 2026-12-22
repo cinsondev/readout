@@ -1,0 +1,159 @@
+/* 图表全屏查看器。层级在弹框（95）之上、提示条（120）之下：复制成功 / 失败的提示要看得见 */
+.mv {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-panel);
+  animation: mv-in 0.14s ease-out;
+}
+@keyframes mv-in { from { opacity: 0; } }
+
+.mv-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: var(--sysbar-h);
+  /* 左边让出 macOS 的红绿灯，与系统栏同一套留白 */
+  padding: 0 calc(var(--sysbar-pad-right) - 4px) 0 var(--sysbar-pad-left);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.mv-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--fs-lg);
+}
+.mv-section {
+  overflow: hidden;
+  color: var(--c-fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mv-count {
+  flex-shrink: 0;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.mv-actions { display: flex; align-items: center; gap: 2px; }
+.mv-actions .dg-btn { width: var(--hit-lg-w); height: var(--hit-lg-h); }
+.mv-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--c-line);
+}
+
+/* 画布：点阵背景随平移移动，拖动时有「整张纸在动」的手感 */
+.mv-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background-image: radial-gradient(var(--c-line) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mv-stage.dragging { cursor: grabbing; }
+.mv-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mv-svg svg { display: block; }
+
+.mv-error {
+  max-width: 560px;
+  margin: 80px auto 0;
+  padding: 12px 14px;
+  border: 1px solid var(--c-danger);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  font-size: var(--fs-md);
+  cursor: default;
+}
+.mv-error pre {
+  margin: 0;
+  color: var(--c-fg-mid);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+}
+
+/* 前后翻页：贴着左右边缘，悬停才显眼，平时不抢图的注意力 */
+.mv-nav {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 56px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  color: var(--c-fg-mid);
+  opacity: 0.55;
+  transform: translateY(-50%);
+  transition: opacity 0.12s;
+  cursor: default;
+}
+.mv-nav:hover { color: var(--c-fg); opacity: 1; }
+.mv-nav.prev { left: 14px; }
+.mv-nav.next { right: 14px; }
+
+.mv-zoom {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-panel);
+  box-shadow: 0 6px 22px var(--c-shadow);
+  transform: translateX(-50%);
+  cursor: default;
+}
+.mv-zoom .dg-btn { width: var(--hit-lg-w); height: var(--hit-lg-h); }
+.mv-pct,
+.mv-one {
+  height: var(--hit-lg-h);
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--c-fg-mid);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.mv-pct { min-width: 48px; }
+.mv-pct:hover,
+.mv-one:hover { background: var(--c-hover); color: var(--c-fg); }
+
+.mv-hint {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--c-fg);
+  color: var(--c-panel);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: mv-hint 3.2s ease forwards;
+}
+@keyframes mv-hint {
+  0% { opacity: 0; }
+  8%, 80% { opacity: 0.88; }
+  100% { opacity: 0; }
+}

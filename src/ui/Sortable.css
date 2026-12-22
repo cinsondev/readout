@@ -1,0 +1,5 @@
+/* 拖动排序期间（SortableList 挂在 body 上）：子元素一律不接指针 ——
+   让位中的行从指针底下滑过时不会一路闪过悬停高亮、弹出 title 提示；
+   命中的只剩 body，手形也就一直是「抓着」。dnd-kit 的移动监听挂在 document 上，不受影响 */
+body.sorting { cursor: grabbing; }
+body.sorting * { pointer-events: none; }

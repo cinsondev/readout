@@ -1,0 +1,131 @@
+/* 打印窗口的版式：只在 html.print-mode 下生效，主窗口不会加载到这些规则以外的效果。
+   原则是「纸上读得完整」：屏幕上靠滚动、悬停、点击才看得到的东西，在这里都直接摊开。 */
+
+/* 主窗口是「窗口不滚、各栏自己滚」，纸上要整篇顺着流下去，否则只印得出一屏 */
+html.print-mode,
+html.print-mode body,
+html.print-mode #root {
+  height: auto;
+  overflow: visible;
+  background: var(--c-panel);
+}
+/* 底色（代码块、表头、高亮、引用条）默认会被打印省掉，没了它们版面就散了 */
+html.print-mode * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* 版心由纸张与页边距决定（Rust 侧的 export::LAYOUT），这里不再限宽、不留屏幕上的上下留白。
+   字号固定，不跟正文缩放：缩放是屏幕上为了看得舒服，纸面有纸面的尺度 */
+.pv .markdown-body {
+  --content-font: 14px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  user-select: auto;
+}
+.pv-desc {
+  color: var(--c-fg-mid);
+}
+
+/* 界面上的按钮一概不要 */
+.pv :is(.cb-acts, .cb-fold, .mm-actions, .tb-actions) {
+  display: none !important;
+}
+
+/* 分页 -------------------------------------------------- */
+/* 标题不落在页底、与下文分家 */
+.pv :is(h1, h2, h3, h4, h5, h6) {
+  break-after: avoid;
+  break-inside: avoid;
+}
+.pv :is(p, li, blockquote) {
+  orphans: 2;
+  widows: 2;
+}
+/* 图片、图表、短代码块（≤ 30 行，一页放得下）不切开；长代码块只能跨页 */
+.pv :is(img, .mm, .cb:not([data-folded]), .fm) {
+  break-inside: avoid;
+}
+
+/* 代码块 ------------------------------------------------ */
+/* 长块全展开：纸上没有「展开其余 N 行」可点 */
+.pv .cb[data-folded] .cb-body {
+  max-height: none;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* 纸上没有横向滚动，超长行一律折下来 */
+.pv .cb-body {
+  overflow: visible;
+}
+.pv .cb-body pre.shiki {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 折下来的续行悬挂缩进：比本行的缩进再多两格，一眼看得出是上一行没写完，而不是新的一行。
+   每行缩进多少由 PrintView 量出来写进 --hang */
+.pv .cb-body pre.shiki .line {
+  display: inline-block;
+  max-width: 100%;
+  padding-left: var(--hang, 2ch);
+  text-indent: calc(-1 * var(--hang, 2ch));
+}
+
+/* 表格 -------------------------------------------------- */
+.pv .md-table-scroll {
+  overflow: visible;
+}
+/* 可折列的最小宽度是为屏幕上「宁可横向滚也别折得太碎」定的，纸面没有横向余地，交给表格自己分配 */
+.pv .md-table .tb-w::before {
+  display: none;
+}
+.pv .md-table :is(th, td) {
+  overflow-wrap: anywhere;
+}
+/* 跨页的表每页重复表头，行不从中间切开 */
+.pv .md-table thead {
+  display: table-header-group;
+}
+.pv .md-table tr {
+  break-inside: avoid;
+}
+.pv .md-table tbody tr:hover > td {
+  background-image: none;
+}
+
+/* 图表与图片 -------------------------------------------- */
+.pv .mermaid-box {
+  overflow: visible;
+}
+.pv .mermaid-box svg {
+  max-width: 100%;
+  height: auto;
+}
+/* 加载失败时的灰底在纸上像一块污渍 */
+.pv .markdown-body img {
+  background: none;
+}
+
+/* 折叠块在纸上一律摊开（PrintView 给每个 <details> 设了 open），展开 / 收起的箭头就没有意义了 */
+.pv details > summary {
+  list-style: none;
+}
+.pv details > summary::-webkit-details-marker {
+  display: none;
+}
+.pv .fm-fold > summary::before {
+  display: none;
+}
+
+/* 高亮：真元素，颜色与正文里的 ::highlight 一致 */
+.pv mark.pv-mark {
+  padding: 0;
+  border-radius: 2px;
+  color: inherit;
+}
+.pv .pv-mark-amber { background: color-mix(in srgb, var(--sc-yellow) 38%, transparent); }
+.pv .pv-mark-green { background: color-mix(in srgb, var(--sc-green) 30%, transparent); }
+.pv .pv-mark-blue { background: color-mix(in srgb, var(--sc-blue) 24%, transparent); }
+.pv .pv-mark-pink { background: color-mix(in srgb, var(--sc-pink) 24%, transparent); }

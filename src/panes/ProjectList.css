@@ -1,0 +1,178 @@
+/* 工程列表：钉住的栏 1 与切换器浮层共用（ProjectList.tsx） */
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  color: var(--c-fg-mid);
+  text-align: left;
+  transition: background 0.1s, color 0.1s;
+}
+/* menu-open：右键菜单开着时指针已经离开这一行，仍要看得出菜单是对谁弹的 */
+.rail-item:hover, .rail-item.menu-open { background: var(--c-hover); color: var(--c-fg); }
+/* 当前工程不上强调色底：栏 2 的当前文档、系统栏的当前标签都已经是强调色，
+   三处同色会互相抢视线。工程是「上下文」而不是「焦点」，加粗加深就够认出来 */
+.rail-item.active {
+  color: var(--c-fg);
+  font-weight: 600;
+}
+/* 切换器浮层里键盘 / 指针停着的那一项。浮层的高亮只跟 hi 走（见 ProjectSwitcher.css），
+   方向键移动时指针停着的那一项不会也亮着 */
+.rail-item.hi { background: var(--c-hover); color: var(--c-fg); }
+.rail-item.broken { color: var(--c-danger); }
+
+/* 拖动排序（层级由 ui/Sortable 内联给）。被拖的那一行底色用正文色而不是半透明的选中色，
+   否则经过别的行时两层颜色叠在一起看不清 */
+.rail-drag.dragging .rail-item {
+  background: var(--c-panel);
+  color: var(--c-fg);
+  box-shadow: 0 4px 14px var(--c-shadow);
+}
+
+/* 工程上方的分组（右键菜单里加），把一个空间里的工程分成几组。
+   有名字只显示文字小标题：栏 1 窄，图标颜色已经在分组，再加线就是同一件事说三遍。
+   无名分组画线，左右缩进与顶上切换器那条通栏的线分出主次。
+   线本身只有 1px，上下留白算进元素里，双击 / 右键才点得中 */
+.rail-sep {
+  position: relative;
+  height: 13px;
+  margin: 0 8px;
+}
+.rail-sep::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 1px;
+  background: var(--c-line);
+}
+
+.rail-group {
+  padding: 12px 8px 3px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+/* 第一组紧跟切换器，那里已有分隔线和留白 */
+.rail-group.first { padding-top: 4px; }
+.rail-group:hover { color: var(--c-fg-mid); }
+
+/* 继承 .rail-rename 的负边距做法，只把字号对齐到标题，进出编辑态不跳 */
+.rail-group-input {
+  width: calc(100% + 9px);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.rail-group-input::placeholder {
+  color: var(--c-fg-dim);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* 就地改名。负边距抵掉边框与内边距，名字的位置和行高在进出编辑态时都不跳 */
+.rail-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: -2px -4px -2px -5px;
+  padding: 1px 4px;
+  border: 1px solid var(--c-accent);
+  border-radius: 4px;
+  background: var(--c-panel);
+  color: var(--c-fg);
+  font-size: var(--fs-lg);
+  user-select: text;
+}
+
+.rail-icon { flex: 0 0 auto; opacity: 0.8; }
+
+/* 工程色点。槽位保持 14px 宽（与失效时的警告图标同宽），名字起点、改名输入框都不跳；
+   没设颜色画空心圈而不是留空，否则这一行的名字看着像缩进了 */
+.rail-dot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+.rail-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.rail-dot.none::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--c-fg-dim) 55%, transparent);
+}
+.rail-item.active .rail-dot.none::before { box-shadow: inset 0 0 0 1.25px var(--c-fg-mid); }
+
+.rail-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+}
+
+/* 「全部工程」与工程同一种行，右侧多一个工程数 */
+.rail-count {
+  flex: 0 0 auto;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.rail-all .rail-icon { opacity: 0.7; }
+.rail-all.active .rail-icon { opacity: 1; }
+
+.rail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 10px;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* 空状态与「添加工程」的失败原因：栏 1 与切换器浮层共用。
+   空工程时它是唯一的添加入口，直接用强调色，不必等悬停才看出能点 */
+.rail-empty-add {
+  padding: 4px 10px;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius);
+  color: var(--c-accent);
+  font-size: var(--fs-md);
+  transition: border-color 0.12s, color 0.12s;
+}
+.rail-empty-add:hover { background: var(--c-hover); }
+
+/* 「添加工程」没挂上的原因。栏 1 最窄只有 160px，一条原因就有二三十个字，必须能折行；
+   目录名里的长串没有断点，所以允许在任意位置断开 */
+.rail-error {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rail-error:hover { background: var(--c-hover); }

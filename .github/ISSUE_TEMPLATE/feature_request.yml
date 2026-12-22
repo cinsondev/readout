@@ -1,0 +1,29 @@
+name: Feature request / 功能建议
+description: Suggest a feature or an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe **your situation** first. “I have 30 projects and want to group them by tag” helps more than “add tags”.
+        English or Chinese is fine. 中英文都可以。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you facing? / 你遇到的问题
+      description: What are you trying to do, and where do you get stuck?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your idea / 你设想的方案
+      description: Optional.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds you tried / 试过的替代做法
+      description: Optional.

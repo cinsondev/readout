@@ -1,0 +1,323 @@
+/* 栏 3 正文区（ContentPane.tsx）：悬浮工具栏、临时查看横幅、元信息头、回到顶部，
+   以及右侧面板的滑动槽（.sp-slot）与高亮的 ::highlight 画法。正文排版本身在 markdown/。 */
+.cp {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* 正文右上角悬浮工具栏：左边一块是全部文档动作（平铺，不收进「⋯」），右边单独一块是目录开关。
+   absolute 对 .cp-main，右偏移 --toc-w（面板没挂时 ContentPane 把它设成 0，
+   这样位置跟着面板是否真的渲染走，而不是猜窗口宽度）。
+   鼠标不在正文栏上时淡出且不可点：它压在正文首行右侧，阅读时不该一直在那；
+   鼠标进来、或键盘焦点在里面时才出现。
+   例外是目录开关（.cp-toc-block）：收起目录后它是唯一的入口，全藏起来新用户就找不回目录了。
+   正文两侧留白够放下它时（.pin，ContentPane 按正文栏宽度与正文最大宽度算）常驻，
+   平时去掉底色与阴影、图标再淡一档；留白不够时它会压在正文字上，退回与其余动作一样悬停才出现。
+   显隐挂在每一块上而不是外层：外层整块不可点，免得两块之间的空隙挡住底下的正文。 */
+.cp-tools {
+  position: absolute;
+  top: 10px;
+  right: calc(var(--toc-w, 0px) + 16px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.cp-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 4px;
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  box-shadow: 0 1px 3px var(--c-shadow);
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s, box-shadow 0.15s;
+}
+/* 常驻时的低调样子：没有底色与阴影，看上去只是页边一个淡淡的图标。
+   目录开着时也不亮强调色 —— 面板就在旁边，常驻的那一下只需要「在这儿」 */
+.cp-tools.pin > .cp-toc-block {
+  opacity: 0.7;
+  pointer-events: auto;
+  background: transparent;
+  box-shadow: none;
+}
+.cp-tools.pin > .cp-toc-block .cp-tool-btn.on { color: var(--c-fg-dim); }
+/* 只认键盘焦点（:focus-visible）：鼠标点过的按钮在 WebView2 里会留着焦点，
+   用 :focus-within 的话鼠标移走后工具栏还赖着不走 */
+/* 出现时不透明：它浮在正文上方，半透明会让底下的字透出来和图标搅在一起；
+   安静靠的是「鼠标不在正文上就不出现」和图标的淡色，而不是透明度。
+   这两条要写在 .pin 之后：常驻的目录开关在悬停时也得恢复成完整的样子 */
+.cp-main:hover .cp-tools > .cp-toolbar,
+.cp-tools:has(:focus-visible) > .cp-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+  background: var(--c-panel);
+  box-shadow: 0 1px 3px var(--c-shadow);
+}
+.cp-main:hover .cp-tools > .cp-toc-block .cp-tool-btn.on,
+.cp-tools:has(:focus-visible) > .cp-toc-block .cp-tool-btn.on { color: var(--c-accent); }
+
+/* 右侧面板的展开 / 收起：外层槽从 0 滑到 tocW，内层 nav 定宽贴右，整栏从右边滑进滑出。
+   过渡只在用户亲手切换时开（store 的 animateToc 挂 body.toc-anim，播完摘掉）：
+   换篇时短文自动收起是跟着切标签发生的，每切一次右边滑一下只会让人分心。
+   贴在面板左沿的工具栏、查找条、回到顶部同一拍跟着走，否则它们先跳过去等面板。 */
+.sp-slot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;   /* nav 比槽宽时从左边溢出（被裁掉），看起来是往右滑走 */
+  min-height: 0;
+  overflow: hidden;
+}
+.sp-slot > .toc { flex-shrink: 0; }
+body.toc-anim .sp-slot { transition: width var(--sidebar-dur) var(--sidebar-ease); }
+body.toc-anim .sp-slot > .toc { transition: opacity var(--sidebar-dur) var(--sidebar-ease); }
+.sp-slot:not(.open) > .toc { opacity: 0; }
+body.toc-anim .cp-tools {
+  transition: right var(--sidebar-dur) var(--sidebar-ease);
+}
+body.toc-anim .findbar { transition: right var(--sidebar-dur) var(--sidebar-ease); }
+body.toc-anim .cp-top {
+  transition: opacity 0.18s, transform 0.18s, visibility 0s linear 0.18s, color 0.12s,
+    right var(--sidebar-dur) var(--sidebar-ease);
+}
+body.toc-anim .cp-top.on {
+  transition: opacity 0.18s, transform 0.18s, visibility 0s, color 0.12s,
+    right var(--sidebar-dur) var(--sidebar-ease);
+}
+.cp-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-lg-w);
+  height: var(--hit-lg-h);
+  border-radius: var(--radius);
+  color: var(--c-fg-dim);
+  transition: background 0.12s, color 0.12s;
+}
+.cp-tool-btn:hover { background: var(--c-hover); color: var(--c-fg); }
+.cp-tool-btn.busy { cursor: progress; }
+.cp-spin { animation: cp-spin 0.9s linear infinite; }
+@keyframes cp-spin { to { transform: rotate(360deg); } }
+/* 按下态：目录面板此刻可见。用强调色而不是底色，免得和悬停分不清 */
+.cp-tool-btn.on { color: var(--c-accent); }
+.cp-tool-btn.on:hover { color: var(--c-accent); }
+
+/* 读取中（换篇、重新读取、外部改动后的重读）的反馈：顶部一条掠过的细线，
+   正文区自己给出「正在读」的信号。 */
+.cp.busy::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--c-accent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: cp-sweep 0.9s ease-in-out infinite;
+}
+@keyframes cp-sweep {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+.cp-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+/* 临时查看横幅：文档不属于任何工程时挂在正文顶上，提醒「这不是挂载」并给一条挂上去的路。 */
+.cp-external {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  background: var(--c-accent-soft);
+  border-bottom: 1px solid var(--c-line);
+  user-select: none;
+}
+.cp-external-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-external-dir {
+  font-family: var(--font-mono);
+  color: var(--c-fg);
+}
+.cp-external-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: var(--fs-sm);
+  color: var(--c-accent);
+  background: transparent;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.cp-external-btn:hover {
+  color: var(--c-on-accent);
+  background: var(--c-accent);
+}
+
+.cp-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 30px 32px 0;
+}
+
+.cp-error {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 14px 16px;
+  border: 1px solid var(--c-danger);
+  border-radius: var(--radius-lg);
+  background: var(--c-accent-soft);
+  color: var(--c-danger);
+  font-size: var(--fs-md);
+}
+.cp-error-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 3px 9px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  font-size: var(--fs-md);
+  color: var(--c-fg-mid);
+}
+.cp-error-btn:hover { background: var(--c-hover); color: var(--c-fg); }
+
+/* 回到顶部：正文区右下角的圆钮，外圈是阅读进度。
+   与悬浮工具栏同一套右偏移（--toc-w，面板没挂时为 0），右沿与工具栏对齐。
+   滚过约 1.5 屏才淡入。
+   尺寸不取 --hit-* 三档：外圈进度环要有足够周长才看得出读到哪，图标仍是 lg 档的 15 */
+.cp-top {
+  position: absolute;
+  right: calc(var(--toc-w, 0px) + 16px);
+  bottom: 22px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c-panel);
+  color: var(--c-fg-dim);
+  box-shadow: 0 1px 4px var(--c-shadow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s linear 0.18s, color 0.12s;
+}
+.cp-top.on {
+  opacity: 0.8;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.18s, transform 0.18s, visibility 0s, color 0.12s;
+}
+.cp-top.on:hover {
+  opacity: 1;
+  color: var(--c-fg);
+}
+.cp-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 进度从 12 点钟方向顺时针走 */
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.cp-top-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.cp-top-track { stroke: var(--c-line-soft); }
+.cp-top-fill {
+  stroke: var(--c-accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.2s;
+}
+
+/* 查找条打开时藏起悬浮工具栏，让出同一位置；查找条关闭即恢复。 */
+.cp-main:has(.findbar) .cp-tools { display: none; }
+
+/* 文档元信息头：与正文同宽，字号压到最小，只在需要时被看见。 */
+.cp-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: var(--content-max, 860px);
+  margin: 0 auto 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  user-select: none;
+}
+.cp-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.cp-synced {
+  color: var(--c-ok);
+  animation: cp-synced-in 0.2s ease-out;
+}
+@keyframes cp-synced-in { from { opacity: 0; transform: translateY(-3px); } }
+
+.cp-progress {
+  color: var(--c-fg-dim);
+}
+.cp-stale {
+  color: var(--c-danger);
+}
+
+/* 高亮覆盖层。用 Highlight API 画在文本上，不改 DOM。
+   每种颜色一个注册名；带批注的再叠一条虚线下划线，让人一眼看出「这里有话」。
+   与查找条(readout-find，强调橙)区分开，这里走系统色的淡底。 */
+::highlight(readout-marks-amber) {
+  background: color-mix(in srgb, var(--sc-yellow) 38%, transparent);
+  color: inherit;
+}
+::highlight(readout-marks-green) {
+  background: color-mix(in srgb, var(--sc-green) 30%, transparent);
+  color: inherit;
+}
+::highlight(readout-marks-blue) {
+  background: color-mix(in srgb, var(--sc-blue) 24%, transparent);
+  color: inherit;
+}
+::highlight(readout-marks-pink) {
+  background: color-mix(in srgb, var(--sc-pink) 24%, transparent);
+  color: inherit;
+}
+::highlight(readout-marks-note) {
+  text-decoration: underline dotted var(--c-fg-mid);
+  text-underline-offset: 3px;
+}
+/* 鼠标停在高亮上：提示可点（光标由 ContentPane 按命中结果切） */
+.markdown-body.on-mark {
+  cursor: pointer;
+}

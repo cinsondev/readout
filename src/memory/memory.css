@@ -1,0 +1,180 @@
+/* agent 记忆：栏 2 的记忆列表 + 正文的记忆视图。
+   记忆用靛蓝（--c-mem），与文档的陶土橙强调色分开。 */
+
+/* 栏 2 顶部「文档 | 记忆」在 panes/ListHeader.css，两个模式共用 */
+
+/* —— 记忆卡片 —— */
+.mc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  text-align: left;
+  color: var(--c-fg-mid);
+  transition: background 0.1s, color 0.1s;
+}
+.mc-card:hover { background: var(--c-hover); color: var(--c-fg); }
+.mc-card.active {
+  background: var(--c-panel);
+  color: var(--c-fg);
+  box-shadow: 0 1px 3px var(--c-shadow), inset 3px 0 0 var(--c-mem);
+}
+.mc-r1 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.mc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  color: var(--c-fg);
+}
+.mc-card.active .mc-title { font-weight: 600; }
+.mc-time {
+  flex: 0 0 auto;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.mc-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+
+.mc-kind {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 16px;
+}
+.mc-kind.k-fb { background: var(--c-warn-soft); color: var(--c-warn); }
+.mc-kind.k-pj { background: var(--c-mem-soft); color: var(--c-mem); }
+.mc-kind.k-rf { background: var(--c-teal-soft); color: var(--c-teal); }
+.mc-kind.k-us { background: var(--c-hover); color: var(--c-fg-mid); }
+
+/* —— 说明文件 —— */
+.mc-cap {
+  padding: 12px 8px 4px;
+  font-size: var(--fs-xs);
+  color: var(--c-fg-dim);
+}
+.mc-cap:first-child { padding-top: 4px; }
+.mc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  text-align: left;
+  font-size: var(--fs-md);
+  color: var(--c-fg-mid);
+}
+.mc-row:hover { background: var(--c-hover); color: var(--c-fg); }
+.mc-row.active { background: var(--c-active); color: var(--c-accent); }
+.mc-row-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-row-n { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--c-fg-dim); font-variant-numeric: tabular-nums; }
+.mc-row-ic { flex: 0 0 auto; color: var(--c-fg-dim); }
+
+/* —— 正文：记忆视图 —— */
+.mp-col {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mp-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 0 12px 0 28px;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.mp-bar-crumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+
+.mp-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  user-select: text;
+}
+.mp-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 40px 48px;
+}
+.mp-h1 {
+  margin: 0 0 8px;
+  /* 正文级大标题，与 markdown 的 h1 同一量级，不取主界面的 --fs-* 档位 */
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.mp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+.mp-agent { display: inline-flex; align-items: center; gap: 5px; color: var(--c-fg-mid); }
+.mp-agent i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--c-fg-mid);
+  color: var(--c-panel);
+  /* 17px 圆标里的单个字母，是图形不是文字层级，不取 --fs-* 档位 */
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.mp-desc {
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--c-line-soft);
+  font-size: var(--fs-xl);
+  line-height: 1.7;
+  color: var(--c-fg-mid);
+}
+.mp-md { max-width: none; padding: 0; }
+.md-img-alt { color: var(--c-fg-dim); font-style: italic; }
+
+.mc-wd { margin-right: 6px; color: var(--c-fg-mid); }
+.mc-wd::after { content: " ·"; color: var(--c-fg-dim); }
+
+/* 空状态里说明在哪个配置目录下找的：目录配错时，用户在列表这里就能看出来 */
+.mc-empty-where {
+  margin-top: -4px;
+  font-size: var(--fs-sm);
+  text-align: center;
+  word-break: break-all;
+  opacity: 0.8;
+}

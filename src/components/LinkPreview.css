@@ -1,0 +1,143 @@
+/* 链接悬停预览卡。fixed 定位，由组件量好尺寸后给 left/top；
+   量之前先透明着，免得在左上角闪一下。层级与批注气泡同属浮层段（50~60）。 */
+.lp {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 55;
+  width: 380px;
+  max-width: calc(100vw - 16px);
+  max-height: min(420px, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 8px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 28px var(--c-shadow), 0 1px 3px var(--c-shadow);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--c-fg-mid);
+  opacity: 0;
+  pointer-events: none;
+}
+.lp.on {
+  opacity: 1;
+  pointer-events: auto;
+  animation: lp-in 0.12s ease-out;
+}
+.lp.on.above { animation-name: lp-in-above; }
+@keyframes lp-in { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes lp-in-above { from { opacity: 0; transform: translateY(3px); } }
+
+.lp-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lp-icon {
+  flex: 0 0 auto;
+  color: var(--c-fg-dim);
+}
+/* 标题本身就是「打开」：预览卡里最显眼的东西应当可点 */
+.lp-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--c-fg);
+  text-align: left;
+  cursor: pointer;
+}
+.lp-title:disabled { cursor: default; }
+.lp-title:not(:disabled):hover {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 1px 0 0 19px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-dim);
+}
+.lp-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.lp-time {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-sec {
+  margin-top: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-sec-miss {
+  font-weight: 400;
+  color: var(--c-fg-dim);
+}
+
+/* 摘录：超出卡片高度时底部渐隐，而不是出滚动条 —— 卡片里滚动会被当成「滚正文」收起。
+   只在确实被截时才渐隐（data-clip 由组件量完再打），否则最后一行会无故发灰 */
+.lp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.lp-body[data-clip] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+.lp-body p {
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+.lp-body p:last-child { margin-bottom: 0; }
+
+.lp-hint {
+  margin-top: 8px;
+  color: var(--c-fg-dim);
+}
+.lp-err { color: var(--c-danger); }
+
+.lp-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--c-line-soft);
+}
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-mid);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.lp-btn:hover {
+  background: var(--c-hover);
+  color: var(--c-fg);
+}

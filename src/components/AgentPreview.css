@@ -1,0 +1,24 @@
+/* 预览正文：原样的纯文本，保留换行；用正文字体而不是等宽 —— 内容大多是中文句子 */
+.ap-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: var(--modal-fs-text);
+  line-height: 1.65;
+  color: var(--c-fg);
+  user-select: text;
+}
+.ap-loading,
+.ap-error {
+  font-size: var(--modal-fs-meta);
+  color: var(--c-fg-dim);
+}
+.ap-error { color: var(--c-danger); }
+
+/* 底栏：左边指令档位，中间统计，右边复制 */
+.ap-seg { background: var(--c-hover); }
+.ap-meta {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}

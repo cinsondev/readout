@@ -1,0 +1,82 @@
+/* 三栏在上、底栏在下。底栏贯穿全宽：它说的是「当前这篇 + 当前清单」，不属于哪一栏 */
+.workbench {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.col {
+  height: 100%;
+  min-width: 0;                 /* 关键：不加这条 flex 子项不会收缩，正文会把窗口撑爆 */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.col-rail {
+  flex: 0 0 auto;
+  background: var(--c-rail);
+  border-right: 1px solid var(--c-line);
+}
+
+.col-list {
+  flex: 0 0 auto;
+  background: var(--c-list);
+  border-right: 1px solid var(--c-line);
+}
+
+.col-content {
+  position: relative;            /* 字号提示浮层（FontHud）按它定位 */
+  flex: 1 1 auto;
+  background: var(--c-panel);
+}
+
+/* 左两栏的容器。收起时由 ThreeColumn 给负外边距滑出左边，正文随之铺开 */
+.side {
+  flex: 0 0 auto;
+  display: flex;
+  height: 100%;
+}
+/* 屏幕外的栏不该还能被 Tab 走到焦点 */
+.shell.collapsed .side { visibility: hidden; }
+
+/* 过渡只在手动切换后开（sidebar-anim 由 toggleSidebar 挂上）：启动时从配置落位不该播一遍动画。
+   时长、曲线与系统栏左段一致，标签栏和下面的分割线才同步走 */
+body.sidebar-anim .side {
+  transition: margin-left var(--sidebar-dur) var(--sidebar-ease);
+}
+/* 收起时滑完再隐藏；展开时立即可见，不等动画 */
+body.sidebar-anim .shell.collapsed .side {
+  transition:
+    margin-left var(--sidebar-dur) var(--sidebar-ease),
+    visibility 0s linear var(--sidebar-dur);
+}
+
+/* 专注模式的出口：不常驻任何按钮会让人不知道怎么回去，但也不该抢正文的视线 */
+.focus-exit {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--hit-md-h);
+  padding: 0 9px;
+  border-radius: 12px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  opacity: 0.45;
+  transition: opacity 0.15s, color 0.15s;
+}
+.focus-exit:hover { opacity: 1; color: var(--c-fg); }

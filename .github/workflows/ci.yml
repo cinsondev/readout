@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml 发版前复用这一套检查
+  workflow_call:
+
+permissions:
+  contents: read
+
+# 同一分支上只保留最新一次运行，推连续几个 commit 时不必把 runner 排满
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 检查的内容都在 scripts/verify.mjs，这里只决定哪几步在哪种机器上跑
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps webkit chromium
+
+      - run: pnpm verify --only typecheck,lint,test,build,bundle,e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-traces
+          path: e2e/.output
+          if-no-files-found: ignore
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    # 三个平台都跑：导出 PDF、菜单、「打开方式」各有平台专属代码，只在 Linux 上查的话要到发版才知道编译不过
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      # 只用 Node 内置模块，不必装前端依赖。Rust 测试不碰前端产物，verify 会放一个空的 dist/
+      - run: node scripts/verify.mjs --only fmt,clippy,cargo-test

@@ -1,0 +1,162 @@
+/* 正文表格与表格全屏查看。列宽类名（tb-nw / tb-w / tb-fz）由 tableLayout.ts 的规则决定。 */
+
+.md-table-wrap {
+  /* 冻结格与表头要不透明才能盖住滚过去的内容，底色跟所在面板走 */
+  --tb-bg: var(--c-panel);
+  position: relative;
+  margin: 0 0 1.2em;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+/* 滚动放在里层：外层要给全屏按钮当定位框，放在滚动容器里按钮会跟着表格滚走 */
+.md-table-scroll {
+  overflow-x: auto;             /* 宽表自己滚，绝不撑破正文栏 */
+  border-radius: calc(var(--radius) - 1px);
+}
+
+.md-table {
+  width: 100%;
+  /* collapse 模式下边线归表格而不归单元格，冻结格滚动时边线会留在原地 */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.92em;
+}
+.md-table th,
+.md-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--c-line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.md-table thead th {
+  font-weight: 600;
+  /* 叠成不透明色：表头在全屏里吸顶，透明的底会透出滚过去的行 */
+  background-color: var(--tb-bg);
+  background-image: linear-gradient(var(--c-hover), var(--c-hover));
+}
+.md-table tbody tr:last-child > td { border-bottom: none; }
+/* 纵向分割线：列多、单元格折行时，光靠横线分不清哪段字属于哪一列。
+   最后一列不画，外框已经收住了 */
+.md-table :is(th, td):not(:last-child) { border-right: 1px solid var(--c-line-soft); }
+
+/* 标签型的列整列不折：「规范管理」折成「规范管 / 理」就读不成词了 */
+.md-table .tb-nw { white-space: nowrap; }
+/* 可折的列给最小宽度。用一个零高的块撑 min-content，而不是 td 的 min-width ——
+   后者在表格单元格上的效果规范未定义，各引擎表现不一 */
+.md-table .tb-w::before {
+  content: "";
+  display: block;
+  width: var(--tb-min, 0);
+  height: 0;
+}
+.md-table thead .tb-w { text-wrap: balance; }
+
+/* 行悬停：宽表横向跟行全靠它。用叠加的渐变而不是改底色，冻结格的不透明底色才不会被盖掉 */
+.md-table tbody tr:hover > td {
+  background-image: linear-gradient(var(--c-hover), var(--c-hover));
+}
+
+/* 冻结首列：只在真的出现横向滚动时开（is-freeze 由 MdTable 量出来） */
+.is-freeze .md-table .tb-fz {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--tb-bg);
+}
+/* 分界线已由单元格的纵线画出（随冻结格一起贴住），滚动后只补一道投影，提示下面压着内容 */
+.is-freeze.is-scrolled .md-table .tb-fz {
+  box-shadow: 6px 0 8px -6px var(--c-shadow);
+}
+
+/* 悬停工具条：与图表的 .mm-actions 同一套样式，表格是拿来读的，常驻按钮会压住表头 */
+.tb-actions {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.md-table-wrap:hover .tb-actions,
+.tb-actions:focus-within { opacity: 1; }
+
+/* 全屏查看 ------------------------------------------------ */
+/* 层级与图表查看器相同：在弹框（95）之上、提示条（120）之下 */
+.tv {
+  --tb-bg: var(--c-panel);
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-panel);
+  animation: tv-in 0.14s ease-out;
+}
+@keyframes tv-in { from { opacity: 0; } }
+
+.tv-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: var(--sysbar-h);
+  /* 左边让出 macOS 的红绿灯，与系统栏同一套留白 */
+  padding: 0 calc(var(--sysbar-pad-right) - 4px) 0 var(--sysbar-pad-left);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.tv-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--fs-lg);
+}
+.tv-section {
+  overflow: hidden;
+  color: var(--c-fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-count {
+  flex-shrink: 0;
+  color: var(--c-fg-dim);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tv-head .dg-btn { width: var(--hit-lg-w); height: var(--hit-lg-h); }
+
+.tv-scroll {
+  flex: 1;
+  overflow: auto;
+  outline: none;
+}
+/* 借来的 markdown-body 只要行内排版，开本（居中限宽、底部留白）全部撤掉 */
+.markdown-body.tv-body {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 28px 40px;
+}
+/* 自然宽度：短列不折、长列按 --tb-wide 排，放得下就居中 */
+.tv .md-table {
+  width: max-content;
+  margin: 0 auto;
+  border: 1px solid var(--c-line);
+}
+.tv .md-table .tb-w { width: var(--tb-wide, auto); }
+/* 表头吸顶；冻结首列的表头是左上角，要同时压住两个方向滚过来的格子 */
+.tv .md-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom-color: var(--c-line);
+}
+.tv.is-freeze .md-table thead .tb-fz { z-index: 3; }

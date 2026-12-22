@@ -1,0 +1,24 @@
+/* 栏间分隔条（Resizer.tsx）。拖动期间 body 挂 .resizing，光标与指针事件在这里统一锁住。 */
+.resizer {
+  flex: 0 0 auto;
+  width: 5px;
+  margin: 0 -2px;              /* 热区骑在分隔线上，不占布局宽度 */
+  z-index: 5;
+  cursor: col-resize;
+  position: relative;
+}
+.resizer::after {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.resizer:hover::after,
+body.resizing .resizer:active::after {
+  background: var(--c-accent);
+}
+/* 拖动期间全局锁成 col-resize，指针滑出热区也不闪烁 */
+body.resizing { cursor: col-resize !important; }
+body.resizing * { pointer-events: none; }
+body.resizing .resizer { pointer-events: auto; }

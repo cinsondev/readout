@@ -1,0 +1,86 @@
+/* 外观与切换弹框、栏 1 的工程行一致：同样的圆角、阴影与行高 */
+.ctx-menu {
+  position: fixed;
+  z-index: 90;
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  box-shadow: 0 8px 28px var(--c-shadow);
+  animation: ctx-in 0.08s ease-out;
+}
+@keyframes ctx-in { from { opacity: 0; transform: translateY(-2px); } }
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: var(--c-fg-mid);
+  text-align: left;
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  transition: background 0.1s, color 0.1s;
+}
+.ctx-item:hover:not(:disabled) { background: var(--c-hover); color: var(--c-fg); }
+.ctx-item:disabled { opacity: 0.4; }
+
+/* 危险动作。等第二次点击时底色也染上，和「还没点过」区分开 */
+.ctx-item.danger,
+.ctx-item.danger:hover:not(:disabled) { color: var(--c-danger); }
+.ctx-item.armed,
+.ctx-item.armed:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  font-weight: 500;
+}
+
+/* 一行色板。圆点之间的空隙要放得下选中态的外圈 */
+.ctx-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+}
+
+.ctx-swatch {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sw);
+  outline: 1.5px solid transparent;
+  outline-offset: 1.5px;
+  transition: outline-color 0.1s, transform 0.1s;
+}
+.ctx-swatch:hover { transform: scale(1.15); }
+.ctx-swatch.active { outline-color: var(--sw); }
+
+/* 「不设颜色」：空心圆加一道斜杠 */
+.ctx-swatch.none {
+  --sw: var(--c-fg-dim);
+  border: 1.5px solid var(--c-fg-dim);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.75px),
+    var(--c-fg-dim) calc(50% - 0.75px) calc(50% + 0.75px),
+    transparent calc(50% + 0.75px)
+  );
+}
+
+.ctx-label { flex: 1 1 auto; }
+
+.ctx-hint {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--c-fg-dim);
+}
+
+.ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--c-line-soft);
+}

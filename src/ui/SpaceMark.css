@@ -1,0 +1,26 @@
+/* 空间标识块（SpaceMark.tsx）：色名经 data-color 落到 --sw，底色是该色的浅底、字用该色本身。 */
+.space-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sw);
+  background: color-mix(in srgb, var(--sw) 18%, transparent);
+  user-select: none;
+}
+.space-mark.empty {
+  border: 1px dashed var(--c-fg-dim);
+  background: none;
+}
+.space-mark[data-color="red"] { --sw: var(--sc-red); }
+.space-mark[data-color="orange"] { --sw: var(--sc-orange); }
+/* 黄色太亮，浅底上的黄字看不清，文字改用深一档的同色系 */
+.space-mark[data-color="yellow"] { --sw: var(--sc-yellow); color: color-mix(in srgb, var(--sw) 70%, var(--c-fg)); }
+.space-mark[data-color="green"] { --sw: var(--sc-green); }
+.space-mark[data-color="blue"] { --sw: var(--sc-blue); }
+.space-mark[data-color="purple"] { --sw: var(--sc-purple); }
+.space-mark[data-color="pink"] { --sw: var(--sc-pink); }
+.space-mark[data-color="gray"] { --sw: var(--sc-gray); }

@@ -1,0 +1,100 @@
+name: Release
+
+# 推 v 开头的 tag 时三平台构建，产物汇总到一个草稿 Release，
+# 确认无误后再手动发布。
+# 不提供手动触发：tag 名取自 ref，在分支上触发会建出一个叫 main 的 Release。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check that the tag matches the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare versions
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          pkg=$(jq -r .version package.json)
+          conf=$(jq -r .version src-tauri/tauri.conf.json)
+          crate=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          echo "tag=$want package.json=$pkg tauri.conf.json=$conf Cargo.toml=$crate"
+          [ "$want" = "$pkg" ] && [ "$want" = "$conf" ] && [ "$want" = "$crate" ] || {
+            echo "::error::The tag does not match the version. Bump the version before tagging"
+            exit 1
+          }
+
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: [version, checks]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest       # Apple Silicon
+            args: '--target aarch64-apple-darwin'
+          - platform: macos-latest       # Intel
+            args: '--target x86_64-apple-darwin'
+          - platform: ubuntu-22.04
+            args: ''
+          - platform: windows-latest
+            args: ''
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies (Linux only)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # 两个 target 只在 macOS runner 上用得到，其余平台跳过以省时间
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: pnpm install --frozen-lockfile
+
+      # 前端由 tauri.conf.json 的 beforeBuildCommand 触发，这里不必单独 build
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Readout ${{ github.ref_name }}'
+          releaseBody: |
+            Download the installer for your platform from Assets below.
+
+            > The builds are not signed with a developer certificate yet. On macOS, open the app once, then go to
+            > **System Settings → Privacy & Security** and choose **Open Anyway**,
+            > or run `xattr -dr com.apple.quarantine /Applications/Readout.app`.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

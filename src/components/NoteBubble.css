@@ -1,0 +1,79 @@
+/* 批注气泡（NoteBubble.tsx）。fixed 定位，left / top 由组件按高亮位置给；层级比选区工具条（50）高一档。 */
+.nb-wrap {
+  position: fixed;
+  z-index: 51;
+  width: 240px;
+}
+.nb-box {
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px var(--c-shadow);
+  padding: 8px;
+}
+.nb-text {
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  padding: 6px;
+  font-size: var(--fs-lg);
+  color: var(--c-fg);
+  background: var(--c-canvas);
+  resize: vertical;
+  font-family: var(--font-ui);
+}
+.nb-text:focus {
+  outline: none;
+  border-color: var(--c-accent);
+}
+.nb-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.nb-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-fg-mid);
+  border-radius: 4px;
+  font-size: var(--fs-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nb-btn:hover {
+  background: var(--c-hover);
+}
+.nb-btn.danger:hover {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+}
+.nb-colors {
+  display: flex;
+  gap: 6px;
+}
+.nb-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.nb-swatch.amber { background: var(--sc-yellow); }
+.nb-swatch.green { background: var(--sc-green); }
+.nb-swatch.blue { background: var(--sc-blue); }
+.nb-swatch.pink { background: var(--sc-pink); }
+.nb-swatch.on {
+  border-color: var(--c-fg);
+}
+.nb-btns {
+  display: flex;
+  gap: 4px;
+}
